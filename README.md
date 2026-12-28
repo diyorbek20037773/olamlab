@@ -7,11 +7,10 @@ tilida tushuntirish oladi.
 O'rnatish yo'q: oddiy maktab kompyuteri, veb-kamera va brauzer yetarli.
 3D qism to'liq brauzerda ishlaydi, AI javoblari kichik server orqali keladi.
 
-Qamrov: **ribosoma (2×10⁻⁸ m) dan galaktika (10²¹ m) gacha.**
+Qamrov: **hujayradan Quyosh tizimigacha**, 4 yo'nalishda 12 modul.
 
-> **Sinab ko'rish:** saytda **«Demo sifatida kirish»** tugmasini bosing —
-> login/parol kerak emas. Qo'lda kirmoqchi bo'lsangiz:
-> `talaba / talaba123` yoki `admin / admin123`.
+> **Sinab ko'rish:** saytdagi **«Laboratoriya»** tugmasi `/lab/` ni ochadi,
+> kirish yoki parol kerak emas. Serverga joylash: [deploy/README.md](deploy/README.md).
 
 ---
 
@@ -55,7 +54,8 @@ har maktabda yo'q.
 |---|---|---|---|
 | `/` (ildiz) | **Lab** — 3D sahna, qo'l kuzatish, AI, testlar | Vite + React + three.js | 5173 |
 | `/server` | **AI server** — kalitlar, zaxira navbati, limitlar | Node 22, kutubxonasiz | 8080 |
-| `/frontend` | **Sayt** — landing, kirish, Ta'lim sahifasi | Create React App | 3000 |
+| `/website` | **Sayt** — tanishtiruv, videolar, yangiliklar, jamoa (uz/ru/en) | Vite + React + Tailwind | 3000 |
+| `/frontend` | Eski sayt, build qilinmaydi | Create React App | – |
 
 Sayt labni `<iframe>` ichida ochadi va unga URL orqali sozlama uzatadi
 (`?model=…&lesson=…&lang=…&embed=1`).
@@ -82,7 +82,7 @@ Qo'l kuzatish kodi o'zgartirilmagan.
 ## Ishga tushirish
 
 ```bash
-npm install && npm --prefix frontend install
+npm install && npm --prefix website install
 ```
 
 ```bash
@@ -362,7 +362,7 @@ Dizayn tizimi: [DESIGN.md](DESIGN.md) · Litsenziya: [MIT](LICENSE)
 ## English summary
 
 **OlamLab** is a browser-based 3D science lab for Uzbek schools, covering
-biology, anatomy and astronomy — from a ribosome to a galaxy.
+biology, anatomy and astronomy — from the cell to the Solar System.
 
 Students rotate and explode 3D models using **hand gestures** through a plain
 webcam, select any part, and get an explanation from an **AI tutor in Uzbek**.
