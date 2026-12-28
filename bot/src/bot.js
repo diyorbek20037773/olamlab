@@ -7,6 +7,7 @@ const MAX_PHOTOS = 10; // Telegram albomi chegarasi
 const CAPTION = 1024;
 const MESSAGE = 4096;
 const ADMIN = ['creator', 'administrator'];
+const COMMANDS = ['hisobot', 'qoralama', 'savollar', 'otkaz', 'ochir', 'start', 'yordam', 'help'];
 const byKey = (k) => {
   const x = k?.toLowerCase();
   return EVENTS.find((e) => e.key === x || e.names.includes(x));
@@ -310,7 +311,11 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     const cmd = text.match(/^\/(\w+)(?:@(\w+))?(?:\s+(\S+))?/);
     if (cmd) {
       if (cmd[2] && cmd[2].toLowerCase() !== me.username.toLowerCase()) return;
-      return command(m, cmd[1].toLowerCase(), cmd[3]);
+      const name = cmd[1].toLowerCase();
+      // «/National AI Hakathon: Navoiy» kabi erkin yozilgani ham tushuniladi
+      const loose = !COMMANDS.includes(name) && !byKey(name) && m.reply_to_message
+        && EVENTS.find((e) => [e.key, ...e.names].some((n) => text.toLowerCase().includes(n)));
+      return command(m, loose ? loose.key : name, cmd[3]);
     }
 
     const found = findLinks(text, m.from?.first_name);
@@ -394,6 +399,14 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       if (!state.linksAsked) await askLinks();
       await askNext();
       store.save();
+    },
+
+    async sendReports() {
+      if (!state.group) return;
+      for (const r of store.outbox()) {
+        for (const part of split(r.text)) await say(part);
+        r.done();
+      }
     },
 
     async batch(updates) {

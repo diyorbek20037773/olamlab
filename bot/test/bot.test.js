@@ -214,6 +214,8 @@ test("«/Grand Final» tushuniladi, botning o'z savoli materialga tushmaydi", as
   assert.equal(s.store.post('grand_final').text, '');
   await s.send(s.msg({ text: '/Grand Final', reply_to_message: { message_id: 6, from: USER, text: 'Yakun matni' } }));
   assert.equal(s.store.post('grand_final').text, 'Yakun matni');
+  await s.send(s.msg({ text: '/National AI Hakathon: Navoiy', reply_to_message: { message_id: 7, from: USER, text: 'Birinchi joy' } }));
+  assert.equal(s.store.post('navoiy').text, 'Birinchi joy');
 });
 
 test("qayta ishga tushganda tayyor qoralama bir marta ko'rsatiladi", async (t) => {
@@ -224,6 +226,17 @@ test("qayta ishga tushganda tayyor qoralama bir marta ko'rsatiladi", async (t) =
   await s.bot.resume();
   await s.bot.resume();
   assert.equal(shown(), 1);
+});
+
+test('ish hisobotlari navbat bilan bir marta yuboriladi', async (t) => {
+  const s = setup(t);
+  await s.start();
+  fs.mkdirSync(path.join(s.dir, 'outbox'));
+  fs.writeFileSync(path.join(s.dir, 'outbox/2.txt'), 'ikkinchi');
+  fs.writeFileSync(path.join(s.dir, 'outbox/1.txt'), 'birinchi');
+  await s.bot.sendReports();
+  await s.bot.sendReports();
+  assert.deepEqual(s.texts().slice(-2), ['birinchi', 'ikkinchi']);
 });
 
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {

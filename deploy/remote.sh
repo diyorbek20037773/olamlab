@@ -140,9 +140,19 @@ check_dist() {
   scan_secrets "$1"
 }
 
+# Guruhga hisobot: oldingi relizdan beri nima o'zgargan. Bot outbox/ ni o'qib yuboradi.
+report() {
+  local box="$ROOT/bot-data/outbox" list
+  list="$(git -C "$REPO" log --no-merges -n 15 --format='• %s' "$1..$2" 2>/dev/null || true)"
+  [[ -n "$1" && -n "$list" ]] || return 0
+  mkdir -p "$box"
+  printf '🚀 Sayt yangilandi. Nima qilindi:\n%s\n' "$list" > "$box/.$3" && mv "$box/.$3" "$box/$3.txt"
+}
+
 BUILD_DIR=''
 deploy_git() {
-  local ref="${1:-main}" commit id out
+  local ref="${1:-main}" commit id out before
+  before="$(cat "$REL/current/REVISION" 2>/dev/null || true)"
   [[ "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || die "branch/commit nomi noto'g'ri"
   git -C "$REPO" fetch -q --prune --tags origin
   commit="$(git -C "$REPO" rev-parse -q --verify "origin/$ref^{commit}" || git -C "$REPO" rev-parse -q --verify "$ref^{commit}")" ||
@@ -168,6 +178,7 @@ deploy_git() {
   mv -T "$out" "$REL/$id"
   # Yangi relizning o'z skripti ishlatiladi
   OLAMLAB_LOCKED=1 bash "$REL/$id/deploy/remote.sh" activate "$id"
+  report "$before" "$commit" "$id" || say "Eslatma: guruhga hisobot yozilmadi"
 }
 
 case "${1:-}" in

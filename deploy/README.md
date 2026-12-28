@@ -128,6 +128,7 @@ SSL sertifikat o'zi olinadi va o'zi yangilanadi. Oxirida `https://` manzilni och
 | `bash deploy/deploy.sh rollback` | bitta oldingi versiyaga qaytaradi |
 | `bash deploy/deploy.sh status` | versiyalar ro'yxati va holat |
 | `bash deploy/deploy.sh rollback 20270101-090000` | ro'yxatdagi aniq versiyaga o'tkazadi |
+| `bash deploy/deploy.sh xabar "matn"` | bot orqali Telegram guruhga ish hisobotini yuboradi (deploy hisoboti o'zi ketadi) |
 | `bash deploy/deploy.sh logs` | oxirgi loglar |
 | `bash deploy/deploy.sh restart` | qayta ishga tushiradi |
 | `bash deploy/deploy.sh env` | `.env` ni tahrirlab, qayta ishga tushiradi |

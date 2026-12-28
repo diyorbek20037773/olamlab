@@ -51,6 +51,7 @@ while (!stop) {
       allowed_updates: ['message', 'channel_post', 'edited_channel_post', 'callback_query', 'my_chat_member'],
     }, { timeout: 40_000 });
     if (updates.length) await bot.batch(updates);
+    await bot.sendReports();
     await bot.remind();
   } catch (e) {
     log({ msg: 'xato', error: e.message });
