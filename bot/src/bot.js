@@ -96,18 +96,20 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     state.asked[m.message_id] = `event:${e.key}`;
   }
 
+  const tag = (who) => [who].flat().map((w) => store.members()[w]).filter(Boolean).join(' ');
+  const linkLine = (l) => `• ${l.label} ${tag(l.who ?? l.id)}`.trim();
   const missingLinks = () => LINKS.filter((l) => !links[l.id]);
   async function askLinks() {
     const need = missingLinks();
     state.linksAsked = true;
-    if (need.length) await say(`🔗 Havolalarni tashlang:\n${need.map((l) => `• ${l.label}`).join('\n')}`);
+    if (need.length) await say(`🔗 Havolalarni tashlang:\n${need.map(linkLine).join('\n')}`);
   }
 
   async function askNext() {
     const waiting = new Set(Object.values(state.asked));
     const open = openQuestions();
-    if (!open.length || open.some((q) => waiting.has(`q:${q.id}`))) return;
-    const m = await say(`❓ ${open[0].text}\nShu xabarga javob qilib yozing.`);
+    if (!open.length || waiting.has(`q:${open[0].id}`)) return;
+    const m = await say(`❓ ${tag(open[0].who)} ${open[0].text}\nShu xabarga javob qilib yozing.`);
     state.asked[m.message_id] = `q:${open[0].id}`;
   }
 
@@ -123,8 +125,8 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return `${e.title}: ${label[status(e)] ?? `🔴 ${p.text ? 'matn bor' : "matn yo'q"}, ${p.photos.length} ta rasm`}`;
     });
     const q = openQuestions();
-    const need = [...missingLinks().map((l) => l.label), ...q.map((x) => x.text)];
-    return `📊 Holat\n\n${lines.join('\n')}${need.length ? `\n\nKerak:\n${need.map((x) => `• ${x}`).join('\n')}` : ''}`;
+    const need = [...missingLinks().map(linkLine), ...q.map((x) => `• ${tag(x.who)} ${x.text}`)];
+    return `📊 Holat\n\n${lines.join('\n')}${need.length ? `\n\nKerak:\n${need.join('\n')}` : ''}`;
   }
 
   // ---------- Qoralama va kanal ----------
@@ -331,10 +333,10 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     if (state.drafts[reply]) return addTo(state.drafts[reply], [m], { replace: true });
     const asked = state.asked[reply];
     if (asked?.startsWith('event:')) return addTo(asked.slice(6), [m]);
-    if (asked?.startsWith('q:') && text) {
+    if (asked?.startsWith('q:') && (text || m.photo || file)) {
       const id = asked.slice(2);
       const first = !state.answers[id];
-      (state.answers[id] ??= []).push({ from: m.from?.first_name, text, at: now().toISOString() });
+      (state.answers[id] ??= []).push({ from: m.from?.first_name, text, file: photoOf(m)?.id ?? m.document?.file_id, at: now().toISOString() });
       if (first) {
         await say('✔️ Yozib oldim.', { reply_parameters: { message_id: m.message_id } });
         await askNext();

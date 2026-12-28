@@ -252,6 +252,17 @@ test('HTML hisobot: xato belgilansa oddiy matn bo\'lib boradi', async (t) => {
   assert.equal(s.store.outbox().length, 0);
 });
 
+test("a'zolar o'z savolida tag qilinadi, faylli javob ham qabul", async (t) => {
+  const s = setup(t);
+  fs.writeFileSync(path.join(s.dir, 'members.json'), JSON.stringify({ umidjon: '@umid', shahzoda: '@shah', diyor: '@diyor' }));
+  await s.start();
+  assert.ok(s.texts().some((x) => x.includes('Umidjon LinkedIn @umid') && x.includes('OlamLab YouTube @diyor')));
+  assert.ok(s.texts().at(-1).startsWith('❓ @umid '));
+  await s.send(s.msg({ document: { file_id: 'svg', file_name: 'logo.svg' }, ...s.askedId('q:logo') }));
+  assert.equal(s.store.state.answers.logo[0].file, 'svg');
+  assert.ok(s.texts().at(-1).includes('@shah @umid @diyor'));
+});
+
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {
   const s = setup(t);
   await s.start();

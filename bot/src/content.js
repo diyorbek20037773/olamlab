@@ -8,11 +8,13 @@ export const EVENTS = [
   { key: 'grand_final', title: 'Grand Final yakuni, 27-dekabr', names: ['grand', 'final', 'grandfinal'] },
 ];
 
+// who: kim javob beradi. Username'lar data/members.json da: {"shahzoda": "@..."} (repoga yozilmaydi).
 // Bittadan beriladi. Javoblar data/state.json ga tushadi, saytga o'zi chiqmaydi.
 export const QUESTIONS = [
-  { id: 'ismlar', text: "Ismlar to'g'rimi: Bobojonova Shahzoda, Niyazov Umidjon, Xamrakulov Diyor?" },
+  { id: 'logo', who: ['umidjon'], text: "Guruhga tashlangan OlamLab logotipi saytga mos kelmadi. Boshqa variant bera olasizmi? SVG yoki foni shaffof PNG, qora va oq fonda ko'rinadigan." },
+  { id: 'ismlar', who: ['shahzoda', 'umidjon', 'diyor'], text: "Ismlar to'g'rimi: Bobojonova Shahzoda, Niyazov Umidjon, Xamrakulov Diyor?" },
   { id: 'domen', text: 'Sayt domeni qaysi?' },
-  { id: 'pilot', text: "OlamLab qayerda sinalgan? Joyi, sanasi, nechta o'quvchi." },
+  { id: 'pilot', who: ['shahzoda'], text: "OlamLab qayerda sinalgan? Joyi, sanasi, nechta o'quvchi." },
 ];
 
 const host = (...h) => (u) => h.includes(u.hostname.replace(/^(www|m|uz|ru)\./, ''));
@@ -24,8 +26,8 @@ export const LINKS = [
   { id: 'shahzoda', label: 'Shahzoda LinkedIn', member: /sha(h|x)zoda|шахзода/i },
   { id: 'umidjon', label: 'Umidjon LinkedIn', member: /umid|умид/i },
   { id: 'diyor', label: 'Diyor LinkedIn', member: /diyor(?!bek)|диёр(?!бек)/i },
-  { id: 'linkedin', label: 'OlamLab LinkedIn', match: (u) => linkedin(u) && /^\/(company|school|showcase)\/[^/]+/.test(u.pathname) },
-  { id: 'youtube', label: 'OlamLab YouTube', match: (u) => host('youtube.com')(u) && /^\/(@|channel\/|c\/)/.test(u.pathname) },
-  { id: 'instagram', label: 'OlamLab Instagram', match: (u) => host('instagram.com')(u) && /^\/[\w.]+\/?$/.test(u.pathname) },
+  { id: 'linkedin', who: 'diyor', label: 'OlamLab LinkedIn', match: (u) => linkedin(u) && /^\/(company|school|showcase)\/[^/]+/.test(u.pathname) },
+  { id: 'youtube', who: 'diyor', label: 'OlamLab YouTube', match: (u) => host('youtube.com')(u) && /^\/(@|channel\/|c\/)/.test(u.pathname) },
+  { id: 'instagram', who: 'diyor', label: 'OlamLab Instagram', match: (u) => host('instagram.com')(u) && /^\/[\w.]+\/?$/.test(u.pathname) },
 ];
 export const isProfile = (u) => linkedin(u) && /^\/in\/[^/]+/.test(u.pathname);

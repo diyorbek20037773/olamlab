@@ -31,6 +31,7 @@ export function createStore(dir) {
       write(p('public/feed.json'), JSON.stringify(feed));
     },
     // outbox/*.txt va *.html: guruhga ish hisobotlari (deploy va agentlar yozadi). Yuborilgach o'chiriladi
+    members: () => json(p('members.json'), {}),
     outbox: () => (fs.existsSync(p('outbox')) ? fs.readdirSync(p('outbox')).filter((f) => /\.(txt|html)$/.test(f)).sort().map((f) => ({ html: f.endsWith('.html'), text: fs.readFileSync(p('outbox', f), 'utf8').trim(), done: () => fs.rmSync(p('outbox', f)) })) : []),
     inbox: (row) => fs.appendFileSync(p('inbox.jsonl'), `${JSON.stringify(row)}\n`),
     readInbox: () => (fs.existsSync(p('inbox.jsonl'))
