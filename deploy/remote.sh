@@ -20,7 +20,7 @@ current_id() { readlink "$REL/current" 2>/dev/null || true; }
 list_releases() { find "$REL" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*-[0-9]*' -printf '%f\n' | sort; }
 
 compose() {
-  OLAMLAB_ROOT="$ROOT" API_TAG="$(current_id)" docker compose \
+  OLAMLAB_ROOT="$ROOT" API_TAG="$(current_id)" BOT_UID="$(id -u)" BOT_GID="$(id -g)" docker compose \
     --env-file "$ROOT/.env" -f "$REL/current/deploy/docker-compose.yml" "$@"
 }
 
@@ -42,6 +42,8 @@ reload_caddy() {
 
 switch_to() {
   ensure_image "$1" || return 1
+  # Oldindan yaratilmasa, Docker uni root nomidan ochadi va bot yoza olmaydi
+  mkdir -p "$ROOT/bot-data/public" || return 1
   # Atomik almashtirish: rename() bitta amal
   ln -sfn "$1" "$REL/.current.new" && mv -Tf "$REL/.current.new" "$REL/current" || return 1
   compose up -d --remove-orphans || return 1
@@ -161,7 +163,7 @@ deploy_git() {
   check_dist "$BUILD_DIR/src/dist_all"
 
   out="$BUILD_DIR/out"
-  mv "$BUILD_DIR/src/dist_all" "$BUILD_DIR/src/server" "$BUILD_DIR/src/deploy" "$out/"
+  mv "$BUILD_DIR/src/dist_all" "$BUILD_DIR/src/server" "$BUILD_DIR/src/bot" "$BUILD_DIR/src/deploy" "$out/"
   printf '%s\n' "$commit" > "$out/REVISION"
   mv -T "$out" "$REL/$id"
   # Yangi relizning o'z skripti ishlatiladi

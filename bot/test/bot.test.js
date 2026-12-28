@@ -1,0 +1,221 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createBot, split } from '../src/bot.js';
+import { createStore } from '../src/store.js';
+import { createTelegram } from '../src/telegram.js';
+import { EVENTS, QUESTIONS } from '../src/content.js';
+
+const GROUP = { id: -5, type: 'group' };
+const CHANNEL = { id: -100, type: 'channel', username: 'OlamLab' };
+const ADMIN = { id: 1, first_name: 'Admin' };
+const USER = { id: 2, first_name: 'Azo' };
+
+function setup(t, { fail } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'olamlab-bot-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  let mid = 1000;
+  let uid = 1;
+  let clock = new Date('2026-12-29T06:00:00Z');
+  const tg = {
+    async call(method, body) {
+      const b = body instanceof FormData ? Object.fromEntries(body) : body ?? {};
+      calls.push({ method, ...b });
+      const err = fail?.(method, b);
+      if (err) throw err;
+      const chat = b.chat_id === '@OlamLab' ? CHANNEL : GROUP;
+      const msg = (x) => ({ message_id: ++mid, date: 1_798_500_000, chat, ...x });
+      if (method === 'getMe') return { id: 9, username: 'olamlabbot' };
+      if (method === 'getChatMember') return { status: b.user_id === 1 ? 'administrator' : 'left' };
+      if (method === 'sendMessage') return msg({ text: b.text });
+      if (method === 'sendPhoto') return msg({ caption: b.caption, photo: [{ file_id: 'ch' }] });
+      if (method === 'sendMediaGroup') return JSON.parse(b.media).map((m) => msg({ caption: m.caption, media_group_id: 'pub', photo: [{ file_id: 'ch' }] }));
+      return true;
+    },
+    download: async (id) => Buffer.from(`rasm-${id}`),
+  };
+  const store = createStore(dir);
+  const bot = createBot({ tg, store, channel: '@OlamLab', now: () => clock });
+  const send = (...u) => bot.batch(u.map((x) => ({ update_id: uid++, ...x })));
+  const msg = (x, from = USER) => ({ message: { message_id: ++mid, date: 1_798_500_000, chat: GROUP, from, ...x } });
+  const photo = (id, x = {}) => ({ photo: [{ file_id: id, file_unique_id: id, file_size: 10 }], ...x });
+  const texts = () => calls.filter((c) => c.method === 'sendMessage').map((c) => c.text);
+  const askedId = (v) => ({ reply_to_message: { message_id: Number(Object.entries(store.state.asked).find(([, x]) => x === v)[0]) } });
+  const press = (key, from = ADMIN) => {
+    const data = calls.filter((c) => c.reply_markup).at(-1).reply_markup.inline_keyboard[0][0].callback_data;
+    assert.ok(data.startsWith(`pub:${key}:`));
+    return send({ callback_query: { id: 'q', from, data, message: { chat: GROUP } } });
+  };
+  const toChannel = () => calls.filter((c) => c.chat_id === '@OlamLab' && c.method.startsWith('send'));
+  const start = async () => { await bot.init(); await send(msg({ text: 'salom' }, ADMIN)); };
+  const fill = async (key) => { await send(msg({ text: `${key} matni`, ...askedId(`event:${key}`) }), msg(photo(key, askedId(`event:${key}`)))); };
+  return { dir, store, bot, calls, send, msg, photo, texts, askedId, press, toChannel, start, fill, setNow: (d) => { clock = new Date(d); } };
+}
+
+test("begona guruhga ulanmaydi, kanal admini bor guruhga ulanadi", async (t) => {
+  const s = setup(t);
+  await s.bot.init();
+  await s.send(s.msg({ text: 'salom' }, USER));
+  assert.equal(s.store.state.group, null);
+  assert.equal(s.texts().length, 0);
+  await s.send(s.msg({ text: 'salom' }, ADMIN));
+  assert.equal(s.store.state.group, GROUP.id);
+  assert.equal(Object.values(s.store.state.asked).filter((v) => v.startsWith('event:')).length, EVENTS.length);
+  // Ulangandan keyin boshqa guruh e'tiborsiz
+  await s.send({ message: { message_id: 1, date: 1, chat: { id: -77, type: 'group' }, from: ADMIN, text: 'begona' } });
+  assert.ok(!fs.readFileSync(path.join(s.dir, 'inbox.jsonl'), 'utf8').includes('begona'));
+});
+
+test('savolga javob saqlanadi va keyingi savol beriladi', async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.send(s.msg({ text: 'https://linkedin.com/in/x', ...s.askedId(`q:${QUESTIONS[0].id}`) }));
+  assert.equal(s.store.state.answers[QUESTIONS[0].id][0].text, 'https://linkedin.com/in/x');
+  assert.ok(s.texts().at(-1).includes(QUESTIONS[1].text));
+});
+
+test("material yig'iladi: javob, hashtag, buyruq; albom to'liq tushadi, takror yo'q", async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.fill('edtech');
+  assert.equal(s.store.post('edtech').text, 'edtech matni');
+  assert.equal(s.store.post('edtech').photos.length, 1);
+
+  const alb = { media_group_id: 'A' };
+  await s.send(s.msg(s.photo('a1', alb)), s.msg(s.photo('a2', { ...alb, caption: '#navoiy Birinchi joy' })), s.msg(s.photo('a3', alb)));
+  assert.equal(s.store.post('navoiy').photos.length, 3);
+  assert.equal(s.store.post('navoiy').text, 'Birinchi joy');
+
+  const b1 = s.msg(s.photo('b1', { media_group_id: 'B' }));
+  await s.send(b1, s.msg(s.photo('b2', { media_group_id: 'B', caption: 'Safar' })));
+  await s.send(s.msg({ text: '/xitoy@olamlabbot', reply_to_message: b1.message }));
+  assert.equal(s.store.post('xitoy').photos.length, 2);
+  assert.equal(s.store.post('xitoy').text, 'Safar');
+  await s.send(s.msg({ text: '/xitoy', reply_to_message: b1.message }));
+  assert.equal(s.store.post('xitoy').photos.length, 2);
+  // Boshqa botga yozilgan buyruqqa tegmaydi
+  const n = s.texts().length;
+  await s.send(s.msg({ text: '/hisobot@boshqabot' }));
+  assert.equal(s.texts().length, n);
+});
+
+test('faqat admin chiqaradi, vaqt tartibi saqlanadi, ikki marta chiqmaydi, saytga tushadi', async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.fill('navoiy');
+  await s.send(s.msg({ text: '/qoralama navoiy' }));
+  await s.press('navoiy');
+  assert.equal(s.toChannel().length, 0, 'edtech hali chiqmagan');
+
+  await s.fill('edtech');
+  await s.send(s.msg({ text: '/qoralama edtech' }));
+  await s.press('edtech', USER);
+  assert.equal(s.toChannel().length, 0, 'admin emas');
+  const data = s.calls.filter((c) => c.reply_markup).at(-1).reply_markup.inline_keyboard[0][0].callback_data;
+  await s.press('edtech');
+  assert.equal(s.toChannel().length, 1);
+  await s.send({ callback_query: { id: 'q', from: ADMIN, data, message: { chat: GROUP } } });
+  assert.equal(s.toChannel().length, 1, 'ikkinchi bosish');
+
+  // Keyingi tayyor post qoralamasi o'zi ko'rsatiladi
+  await s.press('navoiy');
+  assert.equal(s.toChannel().length, 2);
+  const feed = JSON.parse(fs.readFileSync(path.join(s.dir, 'public/feed.json'), 'utf8'));
+  assert.deepEqual(feed.items.map((i) => i.key).sort(), ['edtech', 'navoiy']);
+  for (const i of feed.items) for (const f of i.photos) assert.ok(fs.existsSync(path.join(s.dir, 'public', f)));
+  // Telegram shu postni qaytarib yuborsa, takror qo'shilmaydi
+  const own = feed.items[0];
+  await s.send({ channel_post: { message_id: own.id, date: 1, chat: CHANNEL, text: 'x' } });
+  assert.equal(s.store.feed.items.length, 2);
+});
+
+test("ko'rilgandan keyin o'zgargan qoralama chiqmaydi", async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.fill('edtech');
+  await s.send(s.msg({ text: '/qoralama edtech' }));
+  const draft = Number(Object.keys(s.store.state.drafts).at(-1));
+  await s.send(s.msg({ text: 'yangi matn', reply_to_message: { message_id: draft } }));
+  assert.equal(s.store.post('edtech').text, 'yangi matn');
+  await s.press('edtech');
+  assert.equal(s.toChannel().length, 0);
+});
+
+test("aloqa uzilsa qayta yubormaydi, Telegram rad etsa qayta urinish mumkin", async (t) => {
+  let err = new Error('tarmoq');
+  const s = setup(t, { fail: (m, b) => (b.chat_id === '@OlamLab' && m === 'sendPhoto' ? err : null) });
+  await s.start();
+  await s.fill('edtech');
+  await s.send(s.msg({ text: '/qoralama edtech' }));
+  err = Object.assign(new Error('400'), { code: 400 });
+  await s.press('edtech');
+  assert.equal(s.store.post('edtech').published, null);
+  err = new Error('tarmoq');
+  await s.press('edtech');
+  await s.press('edtech');
+  assert.equal(s.toChannel().length, 2, 'uzilishdan keyin qayta yuborilmadi');
+});
+
+test("uzun matn albomdan keyin alohida ketadi, saytda bitta post", async (t) => {
+  const s = setup(t);
+  await s.start();
+  const long = 'Uzun gap. '.repeat(500).trim();
+  await s.send(s.msg({ text: long, ...s.askedId('event:edtech') }), s.msg(s.photo('1', s.askedId('event:edtech'))), s.msg(s.photo('2', s.askedId('event:edtech'))));
+  await s.send(s.msg({ text: '/qoralama' }));
+  await s.press('edtech');
+  assert.deepEqual(s.toChannel().map((c) => c.method), ['sendMediaGroup', 'sendMessage', 'sendMessage']);
+  assert.equal(s.store.feed.items.length, 1);
+  assert.equal(s.store.feed.items[0].photos.length, 2);
+  assert.ok(split(long).every((x) => x.length <= 4096));
+});
+
+test("kanaldagi post, tahrir, forward va o'chirish", async (t) => {
+  const s = setup(t);
+  await s.start();
+  const post = (id, x) => ({ message_id: id, date: id, chat: CHANNEL, ...x });
+  await s.send({ channel_post: post(10, s.photo('p', { media_group_id: 'g', caption: 'Eski' })) }, { channel_post: post(11, s.photo('q', { media_group_id: 'g' })) });
+  assert.equal(s.store.feed.items.length, 1);
+  assert.equal(s.store.feed.items[0].photos.length, 2);
+  await s.send({ edited_channel_post: post(10, s.photo('p', { media_group_id: 'g', caption: 'Yangi' })) });
+  assert.equal(s.store.feed.items[0].text, 'Yangi');
+  await s.send({ channel_post: { ...post(5, { text: 'begona kanal' }), chat: { ...CHANNEL, username: 'boshqa' } } });
+  await s.send(s.msg({ text: 'Ideaton', forward_origin: { type: 'channel', chat: CHANNEL, message_id: 2, date: 2 } }));
+  assert.equal(s.store.feed.items.length, 2);
+  assert.equal(s.store.feed.items[1].url, 'https://t.me/olamlab/2');
+  await s.send(s.msg({ text: '/ochir https://t.me/OlamLab/11' }, USER));
+  assert.equal(s.store.feed.items.length, 2);
+  await s.send(s.msg({ text: '/ochir https://t.me/OlamLab/11' }, ADMIN));
+  assert.equal(s.store.feed.items.length, 1);
+  assert.equal(fs.readdirSync(path.join(s.dir, 'public/photos')).length, 0);
+});
+
+test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {
+  const s = setup(t);
+  await s.start();
+  const n = () => s.texts().filter((x) => x.startsWith('📊')).length;
+  await s.bot.remind();
+  assert.equal(n(), 0);
+  s.setNow('2026-12-29T22:00:00Z'); // Toshkentda 03:00
+  await s.bot.remind();
+  assert.equal(n(), 0);
+  s.setNow('2026-12-30T05:30:00Z');
+  await s.bot.remind();
+  await s.bot.remind();
+  assert.equal(n(), 1);
+});
+
+test('token xato matniga tushmaydi, 429 da kutib qayta uradi', async () => {
+  const down = createTelegram('SECRET', { fetch: async (u) => { throw new Error(u); } });
+  await assert.rejects(down.call('getMe'), (e) => !e.message.includes('SECRET'));
+  let n = 0;
+  const waits = [];
+  const busy = createTelegram('SECRET', {
+    sleep: async (ms) => waits.push(ms),
+    fetch: async () => Response.json(n++ ? { ok: true, result: 1 } : { ok: false, error_code: 429, parameters: { retry_after: 3 } }),
+  });
+  assert.equal(await busy.call('x'), 1);
+  assert.deepEqual(waits, [3000]);
+});

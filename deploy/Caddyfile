@@ -20,6 +20,13 @@
 
 	redir /lab /lab/{?query} 308
 
+	# Telegram kanalidagi postlar (bot yozadi)
+	handle_path /feed/* {
+		root * {$FEED_DIR:/srv/feed}
+		header Cache-Control "no-cache"
+		file_server
+	}
+
 	handle /api/* {
 		request_body {
 			max_size 25MB

@@ -28,3 +28,6 @@ docs/KENGAYTIRISH_REJASI.md
 # Asl telefon rasmlari: ichida GPS bo'lishi mumkin. Saytga tozalangan nusxasi qo'yilgan
 news/**/*.HEIC
 news/**/*.jpg
+
+# Telegram bot: guruh xabarlari va qoralamalar
+bot/data/

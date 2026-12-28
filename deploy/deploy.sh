@@ -77,7 +77,7 @@ upload() {
   say "Yuklanmoqda: $id ($(du -sh dist_all | cut -f1))"
   tar -czf - --owner=0 --group=0 --mode='u+rwX,go+rX' \
     --exclude=node_modules --exclude='.env*' --exclude=.host --exclude=.git --exclude='*.pem' --exclude='*.key' --exclude='*.log' \
-    dist_all server deploy |
+    --exclude='bot/data' --exclude='bot/.env' dist_all server bot deploy |
     remote "set -e; t=$ROOT/releases/.incoming-$id; trap 'rm -rf \$t' EXIT; mkdir \$t; tar -xzf - --no-same-owner -C \$t; find \$t/deploy -type f -exec sed -i 's/\r\$//' {} +; mv -T \$t $ROOT/releases/$id"
 
   say "Almashtirish va tekshirish"

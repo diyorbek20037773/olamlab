@@ -1,0 +1,67 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const IMAGE = /\.(jpg|png)$/i;
+
+// posts/<kalit>/text.txt va *.jpg : qoralama, qo'lda ham tahrirlash mumkin
+// public/                         : saytga ko'rinadigan yagona papka
+export function createStore(dir) {
+  const p = (...a) => path.join(dir, ...a);
+  for (const d of ['posts', 'public/photos']) fs.mkdirSync(p(d), { recursive: true });
+
+  // Yozish yarmida uzilsa ham eski fayl butun qoladi
+  const write = (file, data) => {
+    fs.writeFileSync(`${file}.tmp`, data);
+    fs.renameSync(`${file}.tmp`, file);
+  };
+  const json = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback);
+
+  const state = { offset: 0, group: null, asked: {}, drafts: {}, answers: {}, skipped: [], lastReminder: null, ...json(p('state.json'), {}) };
+  const feed = json(p('public/feed.json'), { items: [] });
+
+  return {
+    state,
+    feed,
+    save: () => write(p('state.json'), JSON.stringify(state, null, 1)),
+    saveFeed() {
+      feed.items.sort((a, b) => b.date - a.date);
+      write(p('public/feed.json'), JSON.stringify(feed));
+    },
+    inbox: (row) => fs.appendFileSync(p('inbox.jsonl'), `${JSON.stringify(row)}\n`),
+    readInbox: () => (fs.existsSync(p('inbox.jsonl'))
+      ? fs.readFileSync(p('inbox.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+      : []),
+    savePublicPhoto(id, buf) {
+      write(p('public/photos', `${id}.jpg`), buf);
+      return `photos/${id}.jpg`;
+    },
+    removePublicPhoto: (rel) => fs.rmSync(p('public/photos', path.basename(rel)), { force: true }),
+
+    post(key) {
+      const d = p('posts', key);
+      const text = path.join(d, 'text.txt');
+      return {
+        text: fs.existsSync(text) ? fs.readFileSync(text, 'utf8').trim() : '',
+        photos: fs.existsSync(d) ? fs.readdirSync(d).filter((f) => IMAGE.test(f)).sort().map((f) => path.join(d, f)) : [],
+        published: json(path.join(d, 'published.json'), null),
+      };
+    },
+    setText(key, text) {
+      fs.mkdirSync(p('posts', key), { recursive: true });
+      write(p('posts', key, 'text.txt'), text);
+    },
+    // id: Telegram fayl belgisi, bitta rasm ikki marta qo'shilmaydi
+    addPhoto(key, id, buf, ext) {
+      const d = p('posts', key);
+      fs.mkdirSync(d, { recursive: true });
+      const files = fs.readdirSync(d).filter((f) => IMAGE.test(f));
+      if (files.some((f) => f.includes(`_${id}.`))) return;
+      write(path.join(d, `${String(files.length + 1).padStart(2, '0')}_${id}.${ext}`), buf);
+    },
+    setPublished(key, value) {
+      const f = p('posts', key, 'published.json');
+      if (value) write(f, JSON.stringify(value));
+      else fs.rmSync(f, { force: true });
+    },
+  };
+}
