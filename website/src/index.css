@@ -2,51 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Inter yuklanguncha o'lchami unga moslangan Arial turadi: shrift almashganda sahifa siljimaydi */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 107.06%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%;
+}
+
 @layer base {
+  /* Fon butun sahifada bitta tekis rang (--canvas). Tekis rang ustida blur ko'rinmaydi,
+     shuning uchun backdrop-filter faqat kontent ustida suzadigan navigatsiyada. */
+  :root {
+    --canvas: #edf4fc;
+    --ink: #102449; --ink-2: #344969; --line: rgba(24, 52, 91, .14);
+    --accent: #0b4aa8; --accent-soft: #dfe9fb;
+    --surface: linear-gradient(145deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .62));
+    --tile: rgba(255, 255, 255, .72); --hover: #fff;
+    --border: rgba(255, 255, 255, .95); --tile-border: rgba(24, 52, 91, .09);
+    --rim: rgba(255, 255, 255, .95); --shadow: rgba(24, 58, 112, .2);
+    --nav: rgba(248, 251, 255, .86); --float: #fff;
+  }
+  .dark {
+    --canvas: #17313b;
+    --ink: #f2fafc; --ink-2: #d7e7ec; --line: rgba(190, 220, 226, .15);
+    --accent: #8fc4ff; --accent-soft: rgba(121, 184, 255, .14);
+    --surface: linear-gradient(145deg, rgba(20, 42, 51, .68), rgba(20, 42, 51, .56));
+    --tile: rgba(255, 255, 255, .05); --hover: rgba(255, 255, 255, .09);
+    --border: rgba(177, 211, 219, .17); --tile-border: rgba(177, 211, 219, .15);
+    --rim: rgba(244, 249, 255, .16); --shadow: rgba(2, 12, 18, .55);
+    --nav: rgba(18, 38, 47, .86); --float: #11242d;
+  }
+
   html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
-  body { @apply bg-[#e9f1fb] font-sans text-slate-700; }
-  .dark body { @apply bg-ink-950 text-slate-200; }
-  section[id] { scroll-margin-top: 4rem; }
-  ::selection { @apply bg-primary-500/30; }
-  :focus-visible { @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-white dark:ring-offset-ink-950; }
+  body { @apply bg-canvas font-sans text-ink-2; }
+  section[id] { scroll-margin-top: 2.5rem; }
+  ::selection { background: rgba(77, 141, 255, .35); }
+  :focus-visible { @apply outline outline-[2.5px] outline-offset-2 outline-accent; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 }
 
 @layer components {
-  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-8; }
 
-  /* Shisha: yarim shaffof sirt, orqa fon xiralashadi, yuqori qirrasi yorug' */
+  /* Katta shisha panel */
   .glass {
-    @apply rounded-3xl border border-white/80 bg-white/55 backdrop-blur-xl backdrop-saturate-150;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 12px 32px -14px rgba(30, 60, 120, .28);
+    @apply rounded-panel border;
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: inset 0 1px 0 var(--rim), 0 22px 52px -26px var(--shadow);
   }
-  .dark .glass {
-    @apply border-white/[0.14] bg-white/[0.07];
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 18px 40px -18px rgba(0, 0, 0, .6);
+  /* Panel ichidagi shisha */
+  .glass-inset {
+    @apply rounded-2xl border;
+    background-color: var(--tile);
+    border-color: var(--tile-border);
+    box-shadow: inset 0 1px 0 var(--rim);
   }
-  /* Shisha ichidagi kichik sirt (qayta blur qilinmaydi) */
-  .glass-inset { @apply rounded-2xl border border-white/70 bg-white/50 dark:border-white/10 dark:bg-white/[0.05]; }
+  .glass-nav {
+    @apply rounded-[1.75rem] border backdrop-blur-lg;
+    background: var(--nav);
+    border-color: var(--border);
+    box-shadow: inset 0 1px 0 var(--rim), 0 14px 42px -28px var(--shadow);
+  }
+  /* Ochiladigan menyular: shaffof emas, ostidagi matn ko'rinmasin */
+  .glass-float {
+    @apply border;
+    background: var(--float);
+    border-color: var(--tile-border);
+    box-shadow: 0 26px 52px -20px var(--shadow);
+  }
 
-  .heading { @apply font-display font-bold tracking-tight text-slate-900 dark:text-white; }
-  .muted { @apply text-slate-600 dark:text-slate-300; }
+  .heading { @apply font-bold tracking-[-0.025em] text-ink [text-wrap:balance]; }
+  .title { @apply text-lg font-semibold leading-snug tracking-[-0.01em] text-ink; }
+  .muted { @apply text-ink-2 [text-wrap:pretty]; }
 
+  /* Asosiy tugma va tanlangan holat: bitta ko'k rang */
+  .pill-active, .btn-primary {
+    @apply bg-primary text-white;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px -8px rgba(11, 74, 168, .6);
+  }
   .btn-primary {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-gold-400 px-6 py-3 font-bold text-ink-900
-           shadow-lg shadow-gold-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-gold-300 active:translate-y-0;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 py-3 font-semibold
+           transition-colors duration-200 hover:bg-primary-hover;
   }
-  .btn-ghost {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-white/80 bg-white/50 px-6 py-3
-           font-bold text-slate-800 backdrop-blur-xl transition duration-200 hover:bg-white/80
-           dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/[0.16];
+  .btn-ghost, .btn-chip, .icon-btn {
+    @apply border text-ink transition-colors duration-200 hover:bg-[color:var(--hover)];
+    background-color: var(--tile);
+    border-color: var(--tile-border);
+    box-shadow: inset 0 1px 0 var(--rim);
   }
-  .icon-btn {
-    @apply grid h-11 w-11 place-items-center rounded-xl border border-white/80 bg-white/50 text-slate-700 transition hover:bg-white/80
-           dark:border-white/15 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/[0.16];
-  }
-  .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/50 px-4 py-1.5 text-sm font-bold text-primary-700
-           backdrop-blur-xl dark:border-white/15 dark:bg-white/10 dark:text-primary-300;
-  }
+  .btn-ghost { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 py-3 font-semibold; }
+  .icon-btn { @apply grid h-11 w-11 place-items-center rounded-full; }
+
+  .chip { @apply inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1.5 text-sm font-semibold text-accent; }
+  /* Ikonka uchun yumshoq ko'k katakcha */
+  .disc { @apply grid h-12 w-12 shrink-0 place-items-center rounded-inner bg-accent-soft text-accent; }
 }
 
 @layer utilities {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createBot, findLinks, split } from '../src/bot.js';
+import { createBot, findLinks, split, toHtml } from '../src/bot.js';
 import { createStore } from '../src/store.js';
 import { createTelegram } from '../src/telegram.js';
 import { EVENTS, QUESTIONS } from '../src/content.js';
@@ -32,6 +32,7 @@ function setup(t, { fail } = {}) {
       if (method === 'getChatMember') return { status: b.user_id === 1 ? 'administrator' : 'left' };
       if (method === 'sendMessage') return msg({ text: b.text });
       if (method === 'sendPhoto') return msg({ caption: b.caption, photo: [{ file_id: 'ch' }] });
+      if (method === 'editMessageCaption') return { ...msg({ caption: b.caption }), message_id: b.message_id };
       if (method === 'sendMediaGroup') return JSON.parse(b.media).map((m) => msg({ caption: m.caption, media_group_id: 'pub', photo: [{ file_id: 'ch' }] }));
       return true;
     },
@@ -256,13 +257,53 @@ test("a'zolar o'z savolida tag qilinadi, faylli javob ham qabul", async (t) => {
   const s = setup(t);
   fs.writeFileSync(path.join(s.dir, 'members.json'), JSON.stringify({ umidjon: '@umid', shahzoda: '@shah', diyor: '@diyor' }));
   await s.start();
-  assert.ok(s.texts().some((x) => x.includes('Umidjon LinkedIn @umid') && x.includes('OlamLab YouTube @diyor')));
+  const asks = s.texts().filter((x) => x.startsWith('🔔'));
+  assert.equal(asks.length, 3);
+  assert.ok(asks[1].includes('@umid') && asks[1].includes('Umidjon LinkedIn') && !asks[1].includes('YouTube'));
   assert.ok(s.texts().at(-1).startsWith('❓ @shah @umid @diyor '));
   await s.send(s.msg({ document: { file_id: 'svg', file_name: 'logo.svg' }, ...s.askedId('q:logo') }));
   assert.equal(s.store.state.answers.logo[0].file, 'svg');
   assert.ok(s.texts().at(-1).includes('@shah @umid @diyor'));
   await s.send(s.msg(s.photo('l2', { caption: '#logo 2-variant' })));
   assert.equal(s.store.state.answers.logo[1].file, 'l2');
+  // Yozgan a'zo keyin ID bo'yicha va xabariga javob qilib chaqiriladi
+  const hi = s.msg({ text: 'salom' }, { id: 77, first_name: 'U', username: 'Umid' });
+  await s.send(hi, s.msg({ text: '/otkaz youtube' }, ADMIN), s.msg({ text: '/savollar' }));
+  const again = s.calls.filter((c) => c.text?.startsWith('🔔')).slice(-3);
+  assert.ok(again[1].text.includes('tg://user?id=77'));
+  assert.equal(again[1].reply_parameters.message_id, hi.message.message_id);
+  assert.ok(!again[2].text.includes('YouTube') && again[2].text.includes('Instagram'));
+});
+
+test('qalin yozuv saqlanadi va kanalga HTML bo\'lib boradi, chiqqan post tahrirlanadi', async (t) => {
+  assert.equal(toHtml('a <b\nqalin so\'z', [{ type: 'bold', offset: 2, length: 8 }]), 'a <b>&lt;b</b>\n<b>qalin</b> so\'z');
+  assert.equal(toHtml('🏆 Zo\'r', [{ type: 'bold', offset: 3, length: 4 }]), '🏆 <b>Zo\'r</b>');
+  const s = setup(t);
+  await s.start();
+  await s.send(s.msg({ text: 'Birinchi joy', entities: [{ type: 'bold', offset: 0, length: 8 }], ...s.askedId('event:edtech') }), s.msg(s.photo('1', s.askedId('event:edtech'))));
+  await s.send(s.msg({ text: '/qoralama' }));
+  await s.press('edtech');
+  assert.equal(s.toChannel()[0].caption, '<b>Birinchi</b> joy');
+  assert.equal(s.toChannel()[0].parse_mode, 'HTML');
+  s.store.setText('edtech', '<b>Yangi</b>');
+  fs.writeFileSync(path.join(s.dir, 'posts/edtech/edit'), '');
+  await s.bot.sendReports();
+  await s.bot.sendReports();
+  const edits = s.calls.filter((c) => c.method === 'editMessageCaption');
+  assert.equal(edits.length, 1);
+  assert.equal(edits[0].message_id, s.store.feed.items[0].ids[0]);
+  assert.equal(s.store.feed.items[0].text, '<b>Yangi</b>');
+});
+
+test("buyurtma postlar vaqt tartibida, bir marta chiqadi", async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.fill('navoiy');
+  await s.fill('edtech');
+  for (const k of ['navoiy', 'edtech']) fs.writeFileSync(path.join(s.dir, 'posts', k, 'publish'), '');
+  await s.bot.sendReports();
+  await s.bot.sendReports();
+  assert.deepEqual(s.toChannel().map((c) => c.caption), ['edtech matni', 'navoiy matni']);
 });
 
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {

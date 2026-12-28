@@ -2,6 +2,25 @@
 
 Qurilgan natijadan yozilgan (niyatdan emas). Ikkala ilova ham shu
 tizimdan rang va shrift oladi: `frontend/` (landing, CRA) va `src/` (lab, Vite).
+Yangi ommaviy sayt `website/` alohida: pastdagi "Sayt" bo'limiga qarang.
+
+## Sayt (`website/`)
+
+Ommaviy saytning o'z ko'rinishi bor, u egasining `opendata_2026` loyihasidan
+olingan. Quyidagi boshqa bo'limlar (palitra, shrift, shakl, video) lab
+(`src/`) va eski `frontend/` uchun.
+
+- **Fon:** har temada bitta tekis rang: qorong'i `#17313b`, yorug' `#edf4fc`.
+  Rangli dog', gradient va fon videosi ishlatilmaydi.
+- **Shrift:** Inter (400, 600, 700), kirill bor. Sarlavha 700, kichik
+  sarlavha va tugma 600, matn 400. Unbounded va Manrope rad etilgan.
+- **Shisha:** `.glass` (panel, 20px), `.glass-inset` (panel ichida, 16px),
+  `.glass-nav` (menyu, 28px). Ingichka chegara va yuqori qirrada yorug' chiziq.
+- **Urg'u:** faqat ko'k. `#0b4aa8` asosiy tugma, tanlangan holat va tartib
+  raqami uchun. Matn va ikonkada `--accent`: `#0b4aa8` yoki `#8fc4ff`.
+- **Blur:** `backdrop-filter` faqat navigatsiyada. Tekis fonda kartaga blur
+  qo'shish ko'rinishni o'zgartirmaydi, sahifani sekinlashtiradi.
+- Tokenlar `website/src/index.css` boshida, Tailwind nomlari `tailwind.config.js` da.
 
 ## Kelib chiqishi
 

@@ -22,11 +22,11 @@ export const SOCIALS = [
   { name: 'Telegram', label: '@OlamLab', url: 'https://t.me/OlamLab' },
 ]
 
-// Manba: team.pptx. linkedin: profil havolasini yozing, tugma o'zi paydo bo'ladi.
+// Manba: team.pptx. linkedin bo'sh bo'lsa, Telegram bot yig'gan havola olinadi (id bo'yicha).
 export const TEAM = [
-  { name: 'Bobojonova Shahzoda', roleKey: 'ceo', years: 3, photo: '/team/shahzoda.jpg', linkedin: null },
-  { name: 'Niyazov Umidjon', roleKey: 'design', years: 3, photo: '/team/umidjon.jpg', linkedin: null },
-  { name: 'Xamrakulov Diyor', roleKey: 'marketing', years: 3, photo: '/team/diyor.jpg', linkedin: null },
+  { id: 'shahzoda', name: 'Bobojonova Shahzoda', roleKey: 'ceo', years: 3, photo: '/team/shahzoda.jpg', linkedin: null },
+  { id: 'umidjon', name: 'Niyazov Umidjon', roleKey: 'design', years: 3, photo: '/team/umidjon.jpg', linkedin: null },
+  { id: 'diyor', name: 'Xamrakulov Diyor', roleKey: 'marketing', years: 3, photo: '/team/diyor.jpg', linkedin: null },
 ]
 
 // Labning o'zidan yozib olingan kliplar: public/video/<key>.mp4 va .jpg
@@ -35,6 +35,9 @@ export const VIDEOS = ['cell', 'heart', 'chemistry', 'dna', 'solar']
 // Yangiliklar: matn src/locales/*.json (news.posts.<key>), rasmlar public/news/<key>/1.jpg, 2.jpg ...
 // Eng yangisi birinchi turadi.
 export const NEWS = [{ key: 'grand_final', date: '2026-12-27' }]
+
+// Kanal postlarida tadbir sanasi (post chiqqan kun emas). Kalitlar: bot/src/content.js, EVENTS
+export const EVENT_DATES = { edtech: '2026-05-24', navoiy: '2026-08-13', final_start: '2026-12-25' }
 
 // Litsenziya talabi (CC BY / CC BY-SA): labda ishlatilgan modellar mualliflari ko'rsatilishi shart.
 // Manba: .glb fayllarining asset.extras maydoni.

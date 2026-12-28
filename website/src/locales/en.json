@@ -304,6 +304,7 @@
     "changed": "Models were compressed for the web."
   },
   "news": {
+    "open": "Open in Telegram",
     "badge": "News",
     "title": "Latest from the project",
     "subtitle": "Hackathons, partnerships and team life.",

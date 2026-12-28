@@ -24,16 +24,16 @@ export default function DemoVideo() {
   }
 
   return (
-    <section id="demo" className="py-20 sm:py-24">
+    <section id="demo" className="py-14 sm:py-20">
       <div className="container-x">
         <SectionHead eyebrow={t('demo.badge')} title={t('demo.title')} subtitle={t('demo.subtitle')} />
         <Reveal delay={0.1}>
-          <div className="glass mt-12 grid gap-3 p-3 lg:grid-cols-[1fr_19rem]">
+          <div className="glass mt-10 grid gap-3 p-3 lg:grid-cols-[1fr_19rem]">
             <div className="min-w-0">
               <video
                 key={active} ref={ref} src={`/video/${active}.mp4`} poster={`/video/${active}.jpg`}
                 controls muted playsInline preload="metadata" onEnded={next}
-                className="aspect-video w-full rounded-2xl bg-ink-950" aria-label={t(`demo.items.${active}.title`)}
+                className="aspect-video w-full rounded-inner bg-screen" aria-label={t(`demo.items.${active}.title`)}
               />
               <p className="muted px-3 pb-2 pt-4 text-sm leading-relaxed">{t(`demo.items.${active}.desc`)}</p>
             </div>
@@ -42,14 +42,14 @@ export default function DemoVideo() {
                 <li key={k} className="w-44 shrink-0 lg:w-auto">
                   <button
                     type="button" onClick={() => pick(k)} aria-pressed={k === active}
-                    className={`flex h-full w-full flex-col gap-2 rounded-2xl border p-2 text-left transition lg:flex-row lg:items-center lg:gap-3 ${
+                    className={`flex h-full w-full flex-col gap-2 rounded-inner p-2 text-left transition lg:flex-row lg:items-center lg:gap-3 ${
                       k === active
-                        ? 'border-primary-600 bg-white/70 dark:border-primary-400 dark:bg-white/[0.12]'
-                        : 'border-transparent hover:bg-white/50 dark:hover:bg-white/[0.07]'
+                        ? 'btn-chip'
+                        : 'hover:bg-[color:var(--hover)]'
                     }`}
                   >
                     <img src={`/video/${k}.jpg`} alt="" loading="lazy" className="aspect-video w-full rounded-xl object-cover lg:w-24" />
-                    <span className="text-sm font-bold leading-snug text-slate-900 dark:text-white">{t(`demo.items.${k}.title`)}</span>
+                    <span className={`text-sm font-semibold leading-snug ${k === active ? 'text-accent' : 'text-ink'}`}>{t(`demo.items.${k}.title`)}</span>
                   </button>
                 </li>
               ))}

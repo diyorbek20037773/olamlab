@@ -37,19 +37,19 @@ export default function LangSwitcher() {
     <div className="relative" ref={ref}>
       <button
         type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`${t('nav.language')}: ${current.label}`}
-        className="icon-btn !flex !w-auto items-center gap-1.5 px-3 text-sm font-bold"
+        className="icon-btn !flex !w-auto items-center gap-1.5 px-3 text-sm font-semibold"
       >
         <Globe className="hidden h-4 w-4 sm:block" aria-hidden="true" />
         {current.code.toUpperCase()}
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-36 overflow-hidden rounded-xl border border-white/80 bg-white shadow-xl dark:border-white/15 dark:bg-ink-800">
+        <div className="absolute right-0 mt-3 w-40 glass-float rounded-2xl p-1.5">
           {LANGS.map((l) => (
             <button
               key={l.code} type="button" onClick={() => change(l.code)} lang={l.code} aria-current={l.code === current.code}
-              className={`flex min-h-[44px] w-full items-center px-4 text-sm font-semibold hover:bg-slate-900/5 dark:hover:bg-white/10 ${
-                l.code === current.code ? 'text-primary-700 dark:text-primary-300' : 'text-slate-700 dark:text-slate-200'
+              className={`flex min-h-[44px] w-full items-center rounded-xl px-4 text-sm font-semibold hover:bg-accent-soft ${
+                l.code === current.code ? 'text-accent' : 'text-ink-2'
               }`}
             >
               {l.label}

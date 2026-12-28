@@ -1,5 +1,4 @@
 import { MotionConfig } from 'framer-motion'
-import Backdrop from './components/Backdrop'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Stats from './components/Stats'
@@ -18,7 +17,6 @@ import ScrollProgress from './components/ScrollProgress'
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Backdrop />
       <div className="relative min-h-screen overflow-x-clip">
         <ScrollProgress />
         <Nav />

@@ -3,12 +3,14 @@
 export const EVENTS = [
   { key: 'edtech', title: 'EdTech hakatoni', names: ['ideaton'] },
   { key: 'navoiy', title: 'Navoiy hakatoni', names: ['navoi'] },
-  { key: 'xitoy', title: 'Xitoy', names: ['china', 'hitoy'] },
+  { key: 'xitoy', who: 'shahzoda', title: 'Xitoy', names: ['china', 'hitoy'] },
   { key: 'final_start', title: 'Grand Final ochilishi, 25-dekabr', names: ['ochilish'] },
   { key: 'grand_final', title: 'Grand Final yakuni, 27-dekabr', names: ['grand', 'final', 'grandfinal'] },
 ];
 
 // who: kim javob beradi. Username'lar data/members.json da: {"shahzoda": "@..."} (repoga yozilmaydi).
+export const PEOPLE = { shahzoda: 'Shahzoda', umidjon: 'Umid', diyor: 'Diyor' };
+
 // Bittadan beriladi. Javoblar data/state.json ga tushadi, saytga o'zi chiqmaydi.
 export const QUESTIONS = [
   { id: 'logo', who: ['shahzoda', 'umidjon', 'diyor'], text: "Logotip varianti: qisqa, sodda, zamonaviy, bir ko'rishda esda qoladigan. Rasmga #logo deb yozing." },

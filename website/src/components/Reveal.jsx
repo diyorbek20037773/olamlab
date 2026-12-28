@@ -17,10 +17,10 @@ export default function Reveal({ children, delay = 0, y = 24, className = '' }) 
 
 export function SectionHead({ eyebrow, title, subtitle }) {
   return (
-    <Reveal className="mx-auto max-w-3xl text-center">
-      <span className="eyebrow">{eyebrow}</span>
-      <h2 className="heading mt-5 text-2xl leading-tight sm:text-3xl md:text-4xl">{title}</h2>
-      <p className="muted mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">{subtitle}</p>
+    <Reveal className="max-w-3xl">
+      <span className="chip">{eyebrow}</span>
+      <h2 className="heading mt-5 text-3xl leading-[1.15] sm:text-4xl md:text-[2.6rem]">{title}</h2>
+      <p className="muted mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">{subtitle}</p>
     </Reveal>
   )
 }

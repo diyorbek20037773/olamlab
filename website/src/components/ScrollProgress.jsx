@@ -6,7 +6,7 @@ export default function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gradient-to-r from-primary-500 via-primary-400 to-purple-400"
+      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-accent"
     />
   )
 }

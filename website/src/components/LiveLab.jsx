@@ -11,23 +11,23 @@ export default function LiveLab() {
   const lang = i18n.language
 
   return (
-    <section id="lab" className="py-20 sm:py-24">
+    <section id="lab" className="py-14 sm:py-20">
       <div className="container-x">
         <SectionHead eyebrow={t('lab.badge')} title={t('lab.title')} subtitle={t('lab.subtitle')} />
         <Reveal delay={0.1}>
-          <div className="glass mt-12 p-4 sm:p-6">
+          <div className="glass mt-10 p-4 sm:p-6">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {MODELS.map((g) => (
                 <fieldset key={g.subject} className="min-w-0">
-                  <legend className="text-sm font-bold text-slate-900 dark:text-white">{t(`lab.subjects.${g.subject}`)}</legend>
+                  <legend className="text-sm font-semibold text-ink">{t(`lab.subjects.${g.subject}`)}</legend>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {g.ids.map((id) => (
                       <button
                         key={id} type="button" onClick={() => setModel(id)} aria-pressed={model === id}
-                        className={`min-h-[44px] rounded-xl border px-3 text-sm font-semibold transition ${
+                        className={`min-h-[44px] rounded-full px-4 text-sm font-semibold transition ${
                           model === id
-                            ? 'border-primary-700 bg-primary-700 text-white dark:border-primary-400 dark:bg-primary-400 dark:text-ink-950'
-                            : 'border-white/80 bg-white/50 text-slate-700 hover:bg-white/80 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.14]'
+                            ? 'pill-active border border-transparent'
+                            : 'btn-chip'
                         }`}
                       >
                         {t(`lab.models.${id}`)}
@@ -39,7 +39,7 @@ export default function LiveLab() {
             </div>
 
             {/* Lab paneli keng ekran uchun: telefonda alohida sahifada ochiladi */}
-            <div className="relative mt-6 hidden aspect-video overflow-hidden rounded-2xl bg-ink-950 lg:block">
+            <div className="relative mt-6 hidden aspect-video overflow-hidden rounded-inner bg-screen lg:block">
               {on ? (
                 <iframe key={`${model}-${lang}`} src={labUrl({ lang, model, embed: true })} title={`OlamLab: ${t(`lab.models.${model}`)}`} allow="camera; microphone; fullscreen" className="absolute inset-0 h-full w-full" />
               ) : (

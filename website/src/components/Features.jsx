@@ -3,36 +3,36 @@ import { Boxes, Hand, Layers, FlaskConical, Atom, Orbit, Bot, Mic, Columns2, Lis
 import Reveal, { SectionHead } from './Reveal'
 
 const GROUPS = [
-  { key: 'explore', color: 'text-primary-600 dark:text-primary-400', items: [['models', Boxes], ['hands', Hand], ['explode', Layers]] },
-  { key: 'science', color: 'text-success-600 dark:text-success-400', items: [['bench', FlaskConical], ['molecules', Atom], ['space', Orbit]] },
-  { key: 'ai', color: 'text-purple-600 dark:text-purple-400', items: [['tutor', Bot], ['voice', Mic], ['compare', Columns2]] },
-  { key: 'classroom', color: 'text-rose-600 dark:text-rose-400', items: [['quiz', ListChecks], ['lessons', Presentation], ['light', Feather]] },
+  { key: 'explore', items: [['models', Boxes], ['hands', Hand], ['explode', Layers]] },
+  { key: 'science', items: [['bench', FlaskConical], ['molecules', Atom], ['space', Orbit]] },
+  { key: 'ai', items: [['tutor', Bot], ['voice', Mic], ['compare', Columns2]] },
+  { key: 'classroom', items: [['quiz', ListChecks], ['lessons', Presentation], ['light', Feather]] },
 ]
 
 export default function Features() {
   const { t } = useTranslation()
   return (
-    <section id="features" className="py-20 sm:py-24">
+    <section id="features" className="py-14 sm:py-20">
       <div className="container-x">
         <SectionHead eyebrow={t('features.badge')} title={t('features.title')} subtitle={t('features.subtitle')} />
-        <div className="mt-12 space-y-12">
-          {GROUPS.map((g) => (
-            <div key={g.key}>
-              <Reveal>
-                <h3 className="heading text-xl sm:text-2xl">{t(`features.groups.${g.key}.title`)}</h3>
-              </Reveal>
-              <div className="mt-5 grid gap-5 md:grid-cols-3">
-                {g.items.map(([k, Icon], i) => (
-                  <Reveal key={k} delay={i * 0.07} className="h-full">
-                    <div className="glass h-full p-7">
-                      <Icon className={`h-7 w-7 ${g.color}`} aria-hidden="true" />
-                      <h4 className="mt-5 text-lg font-bold text-slate-900 dark:text-white">{t(`features.groups.${g.key}.items.${k}.title`)}</h4>
-                      <p className="muted mt-2 text-sm leading-relaxed">{t(`features.groups.${g.key}.items.${k}.desc`)}</p>
-                    </div>
-                  </Reveal>
-                ))}
+        <div className="mt-10 grid gap-5 lg:grid-cols-2">
+          {GROUPS.map((g, i) => (
+            <Reveal key={g.key} delay={(i % 2) * 0.08} className="h-full">
+              <div className="glass flex h-full flex-col p-3 sm:p-6">
+                <h3 className="heading px-3 pt-3 text-2xl sm:px-1 sm:pt-1">{t(`features.groups.${g.key}.title`)}</h3>
+                <ul className="glass-inset mt-5 flex-1 space-y-6 p-5 sm:p-6">
+                  {g.items.map(([k, Icon]) => (
+                    <li key={k} className="flex gap-4">
+                      <span className="disc"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                      <div className="min-w-0">
+                        <h4 className="title">{t(`features.groups.${g.key}.items.${k}.title`)}</h4>
+                        <p className="muted mt-1 text-[0.95rem] leading-relaxed">{t(`features.groups.${g.key}.items.${k}.desc`)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

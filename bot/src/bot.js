@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { EVENTS, LINKS, QUESTIONS, isProfile } from './content.js';
+import { EVENTS, LINKS, PEOPLE, QUESTIONS, isProfile } from './content.js';
 
 const MAX_PHOTOS = 10; // Telegram albomi chegarasi
 const CAPTION = 1024;
@@ -38,6 +38,28 @@ export function findLinks(text, sender = '') {
   }
   return out;
 }
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const TAG = { bold: 'b', italic: 'i', underline: 'u' };
+
+// Post matni HTML ko'rinishida saqlanadi. Guruhda qalin yoki kursiv yozilgani yo'qolmaydi.
+// Teglar qator ichida yopiladi: uzun matn qatorlar bo'yicha bo'linganda buzilmaydi.
+export function toHtml(text, entities = []) {
+  let at = 0;
+  return text.split('\n').map((line) => {
+    const start = at;
+    at += line.length + 1;
+    const marks = entities.filter((e) => TAG[e.type]).map((e) => ({
+      tag: TAG[e.type], from: Math.max(0, e.offset - start), to: Math.min(line.length, e.offset + e.length - start),
+    })).filter((m) => m.from < m.to);
+    const cuts = [...new Set([0, line.length, ...marks.flatMap((m) => [m.from, m.to])])].sort((a, b) => a - b);
+    return cuts.slice(1).map((to, i) => {
+      const on = marks.filter((m) => m.from <= cuts[i] && m.to >= to).map((m) => m.tag);
+      return on.map((t) => `<${t}>`).join('') + esc(line.slice(cuts[i], to)) + on.reverse().map((t) => `</${t}>`).join('');
+    }).join('');
+  }).join('\n');
+}
+const visible = (html) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 export function split(text, max = MESSAGE) {
   const out = [];
@@ -97,12 +119,25 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
   }
 
   const tag = (who) => [who].flat().map((w) => store.members()[w]).filter(Boolean).join(' ');
-  const linkLine = (l) => `• ${l.label} ${tag(l.who ?? l.id)}`.trim();
-  const missingLinks = () => LINKS.filter((l) => !links[l.id]);
+  const missingLinks = () => LINKS.filter((l) => !links[l.id] && !state.skipped.includes(l.id));
   async function askLinks() {
-    const need = missingLinks();
     state.linksAsked = true;
-    if (need.length) await say(`🔗 Havolalarni tashlang:\n${need.map(linkLine).join('\n')}`);
+    const of = (who, key) => [who].flat().includes(key);
+    for (const [key, name] of Object.entries(PEOPLE)) {
+      const need = [
+        ...missingLinks().filter((l) => of(l.who ?? l.id, key)).map((l) => `${l.label} havolasi`),
+        ...EVENTS.filter((e) => of(e.who, key) && status(e) === 'open').map((e) => `${e.title}: matn va rasm`),
+        ...openQuestions().filter((q) => q.id === 'logo' && of(q.who, key)).map((q) => q.text),
+      ];
+      if (!need.length) continue;
+      // Bildirishnoma aniq kelishi uchun: har kimga alohida xabar, ID bo'yicha tag, oxirgi xabariga javob
+      const { id, last } = state.people?.[key] ?? {};
+      const user = store.members()[key] ?? '';
+      const head = `🔔 ${id ? `<a href="tg://user?id=${id}">${name}</a> ` : `<b>${name}</b> `}${user}`.trim();
+      await say(`${head}, sizdan kerak:\n\n${need.map((x, i) => `${i + 1}. ${esc(x)}`).join('\n')}\n\nShu guruhga yuboring.`, {
+        parse_mode: 'HTML', ...(last ? { reply_parameters: { message_id: last, allow_sending_without_reply: true } } : {}),
+      });
+    }
   }
 
   async function askNext() {
@@ -125,7 +160,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return `${e.title}: ${label[status(e)] ?? `🔴 ${p.text ? 'matn bor' : "matn yo'q"}, ${p.photos.length} ta rasm`}`;
     });
     const q = openQuestions();
-    const need = [...missingLinks().map(linkLine), ...q.map((x) => `• ${tag(x.who)} ${x.text}`)];
+    const need = [...missingLinks().map((l) => `• ${l.label}`), ...q.map((x) => `• ${x.text}`)];
     return `📊 Holat\n\n${lines.join('\n')}${need.length ? `\n\nKerak:\n${need.join('\n')}` : ''}`;
   }
 
@@ -137,21 +172,24 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
 
   async function sendPost(chat, p) {
     const photos = p.photos.slice(0, MAX_PHOTOS);
-    const caption = p.text.length <= CAPTION ? p.text : undefined;
+    const caption = visible(p.text).length <= CAPTION ? p.text : undefined;
     const blob = (f) => new Blob([fs.readFileSync(f)]);
     const form = new FormData();
     form.set('chat_id', String(chat));
     const sent = [];
     if (photos.length === 1) {
       form.set('photo', blob(photos[0]), 'photo.jpg');
-      if (caption) form.set('caption', caption);
+      if (caption) {
+        form.set('caption', caption);
+        form.set('parse_mode', 'HTML');
+      }
       sent.push(await tg.call('sendPhoto', form, { timeout: 120_000 }));
     } else {
-      form.set('media', JSON.stringify(photos.map((_, i) => ({ type: 'photo', media: `attach://p${i}`, ...(i === 0 && caption ? { caption } : {}) }))));
+      form.set('media', JSON.stringify(photos.map((_, i) => ({ type: 'photo', media: `attach://p${i}`, ...(i === 0 && caption ? { caption, parse_mode: 'HTML' } : {}) }))));
       photos.forEach((f, i) => form.set(`p${i}`, blob(f), `p${i}.jpg`));
       sent.push(...await tg.call('sendMediaGroup', form, { timeout: 120_000 }));
     }
-    if (!caption) for (const part of split(p.text)) sent.push(await tg.call('sendMessage', { chat_id: chat, text: part }));
+    if (!caption) for (const part of split(p.text)) sent.push(await tg.call('sendMessage', { chat_id: chat, text: part, parse_mode: 'HTML' }));
     return sent;
   }
 
@@ -169,7 +207,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     state.shown = { ...state.shown, [key]: hash(p) };
   }
 
-  async function publish(key, wanted) {
+  async function publish(key, wanted, { showNext = true } = {}) {
     const e = byKey(key);
     const p = store.post(key);
     if (p.published) return 'Bu post allaqachon yuborilgan';
@@ -190,8 +228,37 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     await toSite(sent, key);
     await say(`✅ Chiqdi: https://t.me/${channelName}/${sent[0].message_id}`);
     const next = EVENTS.find((x) => status(x) === 'ready');
-    if (next) await preview(next.key);
+    if (next && showNext) await preview(next.key);
     return 'Chiqdi';
+  }
+
+  // posts/<kalit>/edit fayli bo'lsa: chiqqan postning matni text.txt dagi bilan almashtiriladi.
+  // Fayl ichida xabar raqamlari yozilgan bo'lsa, o'sha rasmlar kanaldan va saytdan olinadi
+  async function editPublished() {
+    for (const { key, drop } of store.edits()) {
+      const { text, published } = store.post(key);
+      if (published?.ids) {
+        try {
+          const m = await tg.call('editMessageCaption', { chat_id: channel, message_id: published.ids[0], caption: text, parse_mode: 'HTML' });
+          await toSite([m], key);
+          const extra = drop.filter((id) => published.ids.slice(1).includes(id));
+          if (extra.length) {
+            await tg.call('deleteMessages', { chat_id: channel, message_ids: extra });
+            store.setPublished(key, { ...published, ids: published.ids.filter((id) => !extra.includes(id)) });
+            const item = feed.items.find((i) => i.ids.includes(published.ids[0]));
+            item.ids = item.ids.filter((id) => !extra.includes(id));
+            item.photos = item.photos.filter((f) => !extra.some((id) => f === `photos/${id}.jpg`));
+            store.saveFeed();
+            extra.forEach((id) => store.removePublicPhoto(`${id}.jpg`));
+          }
+          log({ msg: 'post tahrirlandi', key, olindi: extra.length });
+        } catch (e) {
+          if (!e.code) throw e;
+          log({ msg: 'post tahrirlanmadi', key, error: e.message });
+        }
+      }
+      store.editDone(key);
+    }
   }
 
   // ---------- Kanal → sayt ----------
@@ -223,7 +290,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
   async function addTo(key, messages, { replace = false } = {}) {
     if (store.post(key).published) return say(`${byKey(key).title}: post allaqachon chiqqan.`);
     for (const m of messages) {
-      const text = (m.text ?? m.caption ?? '').replace(/^\/\w+(@\w+)?\s*/, '').replace(new RegExp(`#${key}\\b`, 'gi'), '').trim();
+      const text = toHtml(m.text ?? m.caption ?? '', m.entities ?? m.caption_entities).replace(/^\/\w+(@\w+)?\s*/, '').replace(new RegExp(`#${key}\\b`, 'gi'), '').trim();
       if (text) {
         const old = store.post(key).text;
         if (replace || !old) store.setText(key, text);
@@ -269,7 +336,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     if (name === 'otkaz' || name === 'ochir') {
       if (!await isAdmin(m.from?.id)) return say('Bu buyruq faqat kanal adminlari uchun.');
       if (name === 'otkaz') {
-        const e = byKey(arg);
+        const e = byKey(arg) ?? LINKS.filter((l) => l.id === arg?.toLowerCase()).map((l) => ({ key: l.id, title: l.label }))[0];
         if (!e) return say(`Masalan: /otkaz ${EVENTS[0].key}`);
         if (!state.skipped.includes(e.key)) state.skipped.push(e.key);
         return say(`${e.title}: o'tkazib yuborildi.`);
@@ -295,6 +362,10 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       if (feed.items.length > before) await say("Kanal posti saytga qo'shildi.");
       return;
     }
+    const nick = m.from?.username?.toLowerCase();
+    const person = nick && Object.entries(store.members()).find(([, u]) => u.slice(1).toLowerCase() === nick)?.[0];
+    if (person) state.people = { ...state.people, [person]: { id: m.from.id, last: m.message_id } };
+
     const text = m.text ?? m.caption ?? '';
     const file = m.document ?? m.video ?? m.voice ?? m.audio;
     if (text || m.photo || file) {
@@ -306,7 +377,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
         reply_to: m.reply_to_message?.message_id,
         album: m.media_group_id,
         file: file && { name: file.file_name, type: file.mime_type, size: file.file_size },
-        raw: photoOf(m) ? { message_id: m.message_id, caption: m.caption, photo: m.photo, document: m.document } : undefined,
+        raw: photoOf(m) ? { message_id: m.message_id, caption: m.caption, caption_entities: m.caption_entities, photo: m.photo, document: m.document } : undefined,
       });
     }
 
@@ -406,7 +477,13 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     },
 
     async sendReports() {
+      await editPublished();
       if (!state.group) return;
+      const queue = store.takePublish();
+      for (const { key } of EVENTS.filter((e) => queue.includes(e.key))) {
+        const result = await publish(key, hash(store.post(key)), { showNext: false });
+        log({ msg: 'buyurtma post', key, result });
+      }
       for (const r of store.outbox()) {
         for (const part of split(r.text)) {
           try {
@@ -450,7 +527,10 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       if (state.lastReminder === day || (!firstDay && (hour < 10 || hour >= 20))) return;
       state.lastReminder = day;
       store.save();
-      if (!firstDay && (EVENTS.some((e) => ['open', 'ready'].includes(status(e))) || openQuestions().length || missingLinks().length)) await say(report());
+      if (!firstDay && (EVENTS.some((e) => ['open', 'ready'].includes(status(e))) || openQuestions().length || missingLinks().length)) {
+        await say(report());
+        await askLinks();
+      }
     },
   };
 }

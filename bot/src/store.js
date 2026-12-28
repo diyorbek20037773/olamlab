@@ -61,9 +61,18 @@ export function createStore(dir) {
       const d = p('posts', key);
       fs.mkdirSync(d, { recursive: true });
       const files = fs.readdirSync(d).filter((f) => IMAGE.test(f));
-      if (files.some((f) => f.includes(`_${id}.`))) return;
+      if (files.some((f) => f.includes(`_${id}.`) || fs.readFileSync(path.join(d, f)).equals(buf))) return;
       write(path.join(d, `${String(files.length + 1).padStart(2, '0')}_${id}.${ext}`), buf);
     },
+    edits: () => fs.readdirSync(p('posts')).filter((k) => fs.existsSync(p('posts', k, 'edit'))).map((key) => ({ key, drop: fs.readFileSync(p('posts', key, 'edit'), 'utf8').split(/\s+/).filter(Boolean).map(Number) })),
+    // posts/<kalit>/publish: loyiha egasi buyurgan postni tugmasiz chiqarish (faqat serverga kira oladigan odam yaratadi)
+    takePublish: () => fs.readdirSync(p('posts')).filter((k) => {
+      const f = p('posts', k, 'publish');
+      if (!fs.existsSync(f)) return false;
+      fs.rmSync(f);
+      return true;
+    }),
+    editDone: (key) => fs.rmSync(p('posts', key, 'edit'), { force: true }),
     setPublished(key, value) {
       const f = p('posts', key, 'published.json');
       if (value) write(f, JSON.stringify(value));
