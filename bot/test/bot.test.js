@@ -306,6 +306,18 @@ test("buyurtma postlar vaqt tartibida, bir marta chiqadi", async (t) => {
   assert.deepEqual(s.toChannel().map((c) => c.caption), ['edtech matni', 'navoiy matni']);
 });
 
+test("tag qilib so'ralsa, sayt havolasi va holatni aytadi", async (t) => {
+  const s = setup(t);
+  await s.start();
+  const q = s.msg({ text: '@olamlabbot \nSayt qani linkini tashlachi' });
+  await s.send(q);
+  const a = s.calls.filter((c) => c.method === 'sendMessage').at(-1);
+  assert.ok(a.text.includes('OlamLab sayti'));
+  assert.equal(a.reply_parameters.message_id, q.message.message_id);
+  await s.send(s.msg({ text: '@olamlabbot hisobot' }));
+  assert.ok(s.texts().at(-1).startsWith('📊'));
+});
+
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {
   const s = setup(t);
   await s.start();

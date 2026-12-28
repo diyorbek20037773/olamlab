@@ -1,12 +1,15 @@
 // Kanal postlari, vaqt ketma-ketligida (eskisidan yangisiga). Shu tartibda chiqariladi.
 // names: guruhda buyruqni boshqacha yozishsa ham tushunish uchun (/Grand Final, /final ...)
 export const EVENTS = [
-  { key: 'edtech', title: 'EdTech hakatoni', names: ['ideaton'] },
+  { key: 'edtech', title: 'EdTech hakatoni', names: ['ideaton', 'ideathon'] },
   { key: 'navoiy', title: 'Navoiy hakatoni', names: ['navoi'] },
   { key: 'xitoy', who: 'shahzoda', title: 'Xitoy', names: ['china', 'hitoy'] },
   { key: 'final_start', title: 'Grand Final ochilishi, 25-dekabr', names: ['ochilish'] },
   { key: 'grand_final', title: 'Grand Final yakuni, 27-dekabr', names: ['grand', 'final', 'grandfinal'] },
 ];
+
+// Domen ulangach shu yerda almashtiriladi
+export const SITE = 'http://165.245.254.126';
 
 // who: kim javob beradi. Username'lar data/members.json da: {"shahzoda": "@..."} (repoga yozilmaydi).
 export const PEOPLE = { shahzoda: 'Shahzoda', umidjon: 'Umid', diyor: 'Diyor' };

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { EVENTS, LINKS, PEOPLE, QUESTIONS, isProfile } from './content.js';
+import { EVENTS, LINKS, PEOPLE, QUESTIONS, SITE, isProfile } from './content.js';
 
 const MAX_PHOTOS = 10; // Telegram albomi chegarasi
 const CAPTION = 1024;
@@ -389,6 +389,16 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       const loose = !COMMANDS.includes(name) && !byKey(name) && m.reply_to_message
         && EVENTS.find((e) => [e.key, ...e.names].some((n) => text.toLowerCase().includes(n)));
       return command(m, loose ? loose.key : name, cmd[3]);
+    }
+
+    // «@olamlabbot sayt linki qani?», «@olamlabbot hisobot»
+    if (text.toLowerCase().includes(`@${me.username.toLowerCase()}`)) {
+      const reply = { reply_parameters: { message_id: m.message_id } };
+      if (/hisobot|holat/i.test(text)) return say(report(), reply);
+      if (/sayt|link|havola|kanal|github|lab\b/i.test(text)) {
+        return say(`🌐 <a href="${SITE}">OlamLab sayti</a>\n🔬 <a href="${SITE}/lab/">3D laboratoriya</a>\n📢 <a href="https://t.me/${channelName}">Telegram kanal</a>`, { ...reply, parse_mode: 'HTML' });
+      }
+      return say('Yozib oldim. Nimalar qila olishim: /yordam', reply);
     }
 
     const found = findLinks(text, m.from?.first_name);
