@@ -9,7 +9,7 @@ O'rnatish yo'q: oddiy maktab kompyuteri, veb-kamera va brauzer yetarli.
 
 Qamrov: **hujayradan Quyosh tizimigacha**, 4 yo'nalishda 12 modul.
 
-> **Sinab ko'rish:** saytdagi **«Laboratoriya»** tugmasi `/lab/` ni ochadi,
+> **Sinab ko'rish:** saytdagi **«Labni ochish»** tugmasi `/lab/` ni ochadi,
 > kirish yoki parol kerak emas. Serverga joylash: [deploy/README.md](deploy/README.md).
 
 ---
