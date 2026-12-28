@@ -257,10 +257,12 @@ test("a'zolar o'z savolida tag qilinadi, faylli javob ham qabul", async (t) => {
   fs.writeFileSync(path.join(s.dir, 'members.json'), JSON.stringify({ umidjon: '@umid', shahzoda: '@shah', diyor: '@diyor' }));
   await s.start();
   assert.ok(s.texts().some((x) => x.includes('Umidjon LinkedIn @umid') && x.includes('OlamLab YouTube @diyor')));
-  assert.ok(s.texts().at(-1).startsWith('❓ @umid '));
+  assert.ok(s.texts().at(-1).startsWith('❓ @shah @umid @diyor '));
   await s.send(s.msg({ document: { file_id: 'svg', file_name: 'logo.svg' }, ...s.askedId('q:logo') }));
   assert.equal(s.store.state.answers.logo[0].file, 'svg');
   assert.ok(s.texts().at(-1).includes('@shah @umid @diyor'));
+  await s.send(s.msg(s.photo('l2', { caption: '#logo 2-variant' })));
+  assert.equal(s.store.state.answers.logo[1].file, 'l2');
 });
 
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {

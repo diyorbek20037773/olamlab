@@ -331,7 +331,9 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
 
     const reply = m.reply_to_message?.message_id;
     if (state.drafts[reply]) return addTo(state.drafts[reply], [m], { replace: true });
-    const asked = state.asked[reply];
+    // #logo kabi belgi: savolga javob qilinmasa ham javob hisoblanadi
+    const tagged = QUESTIONS.find((q) => new RegExp(`#${q.id}\\b`, 'i').test(text));
+    const asked = tagged ? `q:${tagged.id}` : state.asked[reply];
     if (asked?.startsWith('event:')) return addTo(asked.slice(6), [m]);
     if (asked?.startsWith('q:') && (text || m.photo || file)) {
       const id = asked.slice(2);

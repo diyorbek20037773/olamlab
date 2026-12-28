@@ -11,7 +11,7 @@ export const EVENTS = [
 // who: kim javob beradi. Username'lar data/members.json da: {"shahzoda": "@..."} (repoga yozilmaydi).
 // Bittadan beriladi. Javoblar data/state.json ga tushadi, saytga o'zi chiqmaydi.
 export const QUESTIONS = [
-  { id: 'logo', who: ['umidjon'], text: "Guruhga tashlangan OlamLab logotipi saytga mos kelmadi. Boshqa variant bera olasizmi? SVG yoki foni shaffof PNG, qora va oq fonda ko'rinadigan." },
+  { id: 'logo', who: ['shahzoda', 'umidjon', 'diyor'], text: "Logotip varianti: qisqa, sodda, zamonaviy, bir ko'rishda esda qoladigan. Rasmga #logo deb yozing." },
   { id: 'ismlar', who: ['shahzoda', 'umidjon', 'diyor'], text: "Ismlar to'g'rimi: Bobojonova Shahzoda, Niyazov Umidjon, Xamrakulov Diyor?" },
   { id: 'domen', text: 'Sayt domeni qaysi?' },
   { id: 'pilot', who: ['shahzoda'], text: "OlamLab qayerda sinalgan? Joyi, sanasi, nechta o'quvchi." },
