@@ -124,10 +124,10 @@ case "${1:-}" in
     public_check ;;
   status | restart | logs) need_host; remote "$REMOTE $1" ;;
   xabar)
-    # Guruhga hisobot: bash deploy/deploy.sh xabar "matn"   (bot yarim daqiqada yuboradi)
+    # Guruhga hisobot: bash deploy/deploy.sh xabar "matn"   (<b>, <a href> mumkin; "-" bo'lsa stdin'dan)
     [[ -n "${2:-}" ]] || die "matn kerak"
     need_host
     # shellcheck disable=SC2029
-    printf '%s\n' "$2" | remote "d=$ROOT/bot-data/outbox; f=\$(date -u +%Y%m%d-%H%M%S-%N); mkdir -p \$d && cat > \$d/.\$f && mv \$d/.\$f \$d/\$f.txt" && say "Navbatga qo'yildi" ;;
+    if [[ "$2" == - ]]; then cat; else printf '%s\n' "$2"; fi | remote "d=$ROOT/bot-data/outbox; f=\$(date -u +%Y%m%d-%H%M%S-%N); mkdir -p \$d && cat > \$d/.\$f && mv \$d/.\$f \$d/\$f.html" && say "Navbatga qo'yildi" ;;
   *) die "noma'lum buyruq: $1 (README'ga qarang)" ;;
 esac

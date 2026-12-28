@@ -404,7 +404,15 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     async sendReports() {
       if (!state.group) return;
       for (const r of store.outbox()) {
-        for (const part of split(r.text)) await say(part);
+        for (const part of split(r.text)) {
+          try {
+            await say(part, r.html ? { parse_mode: 'HTML' } : {});
+          } catch (e) {
+            // Belgilash xato bo'lsa, hisobot navbatda qolib ketmasin: oddiy matn bo'lib boradi
+            if (e.code !== 400) throw e;
+            await say(part.replace(/<[^>]+>/g, ''));
+          }
+        }
         r.done();
       }
     },

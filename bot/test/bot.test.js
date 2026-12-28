@@ -239,6 +239,19 @@ test('ish hisobotlari navbat bilan bir marta yuboriladi', async (t) => {
   assert.deepEqual(s.texts().slice(-2), ['birinchi', 'ikkinchi']);
 });
 
+test('HTML hisobot: xato belgilansa oddiy matn bo\'lib boradi', async (t) => {
+  const s = setup(t, { fail: (m, b) => (b.parse_mode && b.text.includes('buzuq') ? Object.assign(new Error('400'), { code: 400 }) : null) });
+  await s.start();
+  fs.mkdirSync(path.join(s.dir, 'outbox'));
+  fs.writeFileSync(path.join(s.dir, 'outbox/1.html'), '<b>Hisobot</b>');
+  fs.writeFileSync(path.join(s.dir, 'outbox/2.html'), '<b>buzuq');
+  await s.bot.sendReports();
+  const sent = s.calls.filter((c) => c.method === 'sendMessage');
+  assert.equal(sent.at(-3).parse_mode, 'HTML');
+  assert.equal(sent.at(-1).text, 'buzuq');
+  assert.equal(s.store.outbox().length, 0);
+});
+
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {
   const s = setup(t);
   await s.start();
