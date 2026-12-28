@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050a24" />
+    <meta name="description" content="OlamLab: brauzerda ishlaydigan 3D ta'lim laboratoriyasi. Biologiya, anatomiya, kimyo va astronomiya. Model qo'l harakati bilan boshqariladi, AI ustoz tushuntiradi." />
+    <meta property="og:title" content="OlamLab: hujayradan koinotgacha" />
+    <meta property="og:description" content="Qo'l harakati bilan boshqariladigan 3D laboratoriya va AI ustoz. Brauzerda, o'rnatmasdan." />
+    <meta property="og:type" content="website" />
+    <title>OlamLab: hujayradan koinotgacha</title>
+    <script>
+      // Tema va til React'dan oldin qo'yiladi: sahifa ochilganda rang "miltillamaydi"
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark')
+        document.documentElement.lang = localStorage.getItem('lang') || 'uz'
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

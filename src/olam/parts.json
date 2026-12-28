@@ -1,0 +1,250 @@
+{
+  "animal-cell": {
+    "title": "Hayvon hujayrasi",
+    "subtitle": "Kesib ochilgan koʻrinish · organoidlar",
+    "explodable": true,
+    "parts": {
+      "membrane": {
+        "label": "Hujayra membranasi",
+        "info": "Hujayrani oʻrab turuvchi yupqa qobiq. Qaysi moddalar ichkariga kirishi va tashqariga chiqishini nazorat qiladi."
+      },
+      "cytoplasm": {
+        "label": "Sitoplazma",
+        "info": "Hujayra ichini toʻldirib turuvchi quyuq, suvli modda. Organoidlar unda joylashadi, koʻp kimyoviy reaksiyalar ham shu yerda boradi."
+      },
+      "nucleus": {
+        "label": "Yadro",
+        "info": "Hujayraning boshqaruv markazi. Irsiy axborot — DNK — xromatin koʻrinishida shu yerda saqlanadi. Yadroni ikki qavatli qobiq oʻrab turadi. Yadro qobigʻidagi teshikchalar (poralar) orqali yadro sitoplazma bilan modda almashadi."
+      },
+      "nucleolus": {
+        "label": "Yadrocha",
+        "info": "Yadro ichidagi zich qism. Bu yerda ribosomalar — oqsil yasovchi zarrachalar — yigʻiladi."
+      },
+      "er": {
+        "label": "Donador endoplazmatik toʻr",
+        "info": "Yadro atrofidagi burmali membranalar tarmogʻi. Ustidagi ribosomalar oqsil yasaydi, toʻr esa ularni hujayra boʻylab tashiydi."
+      },
+      "smooth_er": {
+        "label": "Silliq endoplazmatik toʻr",
+        "info": "Naychalar tarmogʻi. Ustida ribosoma yoʻq, shuning uchun «silliq» deyiladi. Yogʻlarni yasaydi va zararli moddalarni zararsizlantiradi."
+      },
+      "ribosomes": {
+        "label": "Ribosomalar",
+        "info": "Oqsil yasaydigan juda mayda zarrachalar. Ular sitoplazmada erkin holda yoki endoplazmatik toʻr ustida joylashadi."
+      },
+      "golgi": {
+        "label": "Golji majmuasi",
+        "info": "Yassi xaltachalar toʻplami. Oqsillarni saralaydi, «qadoqlaydi» va pufakchalarda kerakli joyga joʻnatadi — hujayraning pochta boʻlimi."
+      },
+      "mitochondria": {
+        "label": "Mitoxondriyalar",
+        "info": "Hujayraning energiya stansiyasi. Oziq moddalardan ATF ishlab chiqaradi. Ichki burmalar — kristalar — bu ish uchun yuzani oshiradi."
+      },
+      "lysosomes": {
+        "label": "Lizosomalar",
+        "info": "Hazm qiluvchi fermentlarga toʻla pufakchalar. Keraksiz moddalar va eskirgan organoidlarni parchalaydi."
+      },
+      "cytoskeleton": {
+        "label": "Hujayra skeleti",
+        "info": "Oqsil naychalari va iplaridan iborat ichki «karkas». Hujayra shaklini ushlab turadi va organoidlarni xuddi relslar boʻylab tashiydi."
+      },
+      "centrioles": {
+        "label": "Sentriolalar",
+        "info": "Bir-biriga tik joylashgan ikki silindr, har biri 9 ta mikronaycha uchligidan iborat. Hujayra boʻlinayotganda xromosomalarni ajratishga yordam beradi."
+      }
+    }
+  },
+  "plant-cell": {
+    "title": "Oʻsimlik hujayrasi",
+    "subtitle": "Devor, xloroplast va katta vakuola",
+    "explodable": true,
+    "parts": {
+      "cell_wall": {
+        "label": "Hujayra devori",
+        "info": "Membrana tashqarisidagi qattiq sellyuloza qobiq. Hujayraga shakl va mustahkamlik beradi. Hayvon hujayrasida devor yoʻq."
+      },
+      "membrane": {
+        "label": "Hujayra membranasi",
+        "info": "Devorga ichkaridan yopishib turadigan yupqa qobiq. Qaysi moddalar kirib-chiqishini nazorat qiladi."
+      },
+      "cytoplasm": {
+        "label": "Sitoplazma",
+        "info": "Organoidlar joylashgan quyuq, suvli modda. Yetilgan oʻsimlik hujayrasida vakuola uni devor tomonga siqib qoʻyadi."
+      },
+      "chloroplasts": {
+        "label": "Xloroplastlar",
+        "info": "Yashil plastidalar: yorugʻlik energiyasi yordamida qand hosil qiladi — bu fotosintez. Ikki membranali; ichidagi tilakoidlar taxlam-taxlam boʻlib, grana deb ataladi. Yashil rang — xlorofilldan."
+      },
+      "vacuole": {
+        "label": "Markaziy vakuola",
+        "info": "Hujayra shirasi bilan toʻlgan katta pufak. Yetilgan hujayraning 90 foizigacha egallaydi. Suv bosimi (turgor) hujayrani taranglashtiradi: suv yetmasa, oʻsimlik soʻliydi."
+      },
+      "nucleus": {
+        "label": "Yadro",
+        "info": "Irsiy axborot — DNK — saqlanadigan boshqaruv markazi. Vakuola uni chetga surib qoʻygan."
+      },
+      "er": {
+        "label": "Endoplazmatik toʻr",
+        "info": "Yadro yonidagi burmali membranalar. Ustidagi ribosomalar oqsil yasaydi, toʻr ularni tashiydi."
+      },
+      "golgi": {
+        "label": "Golji majmuasi",
+        "info": "Moddalarni saralab, pufakchalarga joylaydi. Oʻsimlikda hujayra devori uchun qurilish moddalarini ham yetkazadi."
+      },
+      "mitochondria": {
+        "label": "Mitoxondriyalar",
+        "info": "Oʻsimlikka ham energiya kerak: mitoxondriyalar qandni kislorod bilan parchalab, ATF hosil qiladi."
+      }
+    }
+  },
+  "dna": {
+    "title": "DNKdan xromosomagacha",
+    "subtitle": "Bir molekuladan xromosomagacha — 4 oʻlchamda",
+    "explodable": false,
+    "parts": {
+      "backbone": {
+        "label": "Shakar-fosfat zanjiri",
+        "info": "DNKning ikki «tutqichi»: dezoksiriboza shakari va fosfat guruhlari navbatlashib keladi. Ikki zanjir qarama-qarshi yoʻnalishda joylashgan."
+      },
+      "base-A": {
+        "label": "Adenin (A)",
+        "info": "Purin asosi (ikki halqali, shuning uchun uzunroq). Har doim timin (T) bilan juftlashadi — ular orasida 2 ta vodorod bogʻ bor."
+      },
+      "base-T": {
+        "label": "Timin (T)",
+        "info": "Pirimidin asosi (bir halqali, qisqaroq). Faqat adenin (A) bilan juftlashadi."
+      },
+      "base-G": {
+        "label": "Guanin (G)",
+        "info": "Purin asosi. Sitozin (C) bilan 3 ta vodorod bogʻ orqali juftlashadi — shuning uchun G–C juftligi mustahkamroq."
+      },
+      "base-C": {
+        "label": "Sitozin (C)",
+        "info": "Pirimidin asosi. Faqat guanin (G) bilan juftlashadi. Asoslarning ketma-ketligi — irsiy axborotning «matni»."
+      },
+      "hbonds": {
+        "label": "Vodorod bogʻlar",
+        "info": "Ikki zanjirni bir-biriga ulab turuvchi kuchsiz bogʻlar: A–T orasida 2 ta, G–C orasida 3 ta. Kuchsiz boʻlgani uchun DNK nusxalanayotganda «zamok» kabi oson ochiladi."
+      },
+      "histones": {
+        "label": "Giston oqsillari",
+        "info": "8 ta oqsildan iborat «gʻaltak». DNK uning atrofiga 1,65 marta oʻraladi — bu nukleosoma deyiladi (11 nm). Bir hujayradagi 2 metr DNK shunday yigʻiladi."
+      },
+      "wrapped-dna": {
+        "label": "DNK ipi",
+        "info": "Gistonlar atrofiga oʻralgan va ularni bir-biriga ulovchi DNK. Mikroskopda «ipga tizilgan munchoqlar»ga oʻxshaydi."
+      },
+      "chromatin": {
+        "label": "Xromatin tolasi",
+        "info": "Nukleosomalar spiral boʻlib yigʻilib, 30 nm qalinlikdagi tolani hosil qiladi. Hujayra boʻlinmaganda DNK yadroda shu holatda boʻladi."
+      },
+      "chromatids": {
+        "label": "Xromatidalar",
+        "info": "Hujayra boʻlinishidan oldin DNK nusxalanadi: ikki bir xil «opa-singil» xromatida hosil boʻladi. Tola koʻp marta buralib, zich xromosomaga aylanadi."
+      },
+      "centromere": {
+        "label": "Sentromera",
+        "info": "Ikki xromatidani ushlab turuvchi siqilgan joy. Boʻlinishda bu yerga urchuq iplari yopishib, xromatidalarni ikki qutbga tortadi."
+      },
+      "telomeres": {
+        "label": "Telomeralar",
+        "info": "Xromosoma uchlaridagi himoya qopqoqlari. Ular DNK uchlari yemirilishi va bir-biriga yopishib qolishining oldini oladi."
+      }
+    }
+  },
+  "heart": {
+    "title": "Inson yuragi",
+    "subtitle": "Haqiqiy anatomik oʻlchamlar asosida",
+    "credit": "Anatomik maʼlumotlar: BodyParts3D © 2008 DBCLS, CC BY-SA 2.1 JP",
+    "explodable": true,
+    "parts": {
+      "wall": {
+        "label": "Yurak devori (miokard)",
+        "info": "Yurakning qalin muskul devori. U tinmay qisqarib, qonni butun tanaga haydaydi — bir kunda taxminan 100 000 marta."
+      },
+      "aorta": {
+        "label": "Aorta",
+        "info": "Tanadagi eng yirik arteriya. Chap qorinchadan kislorodga boy qonni butun tanaga olib chiqadi."
+      },
+      "pulmonary_artery": {
+        "label": "Oʻpka arteriyasi",
+        "info": "Oʻng qorinchadan qonni oʻpkaga olib boradi. Arteriya boʻlsa-da, kislorodi kam qon tashiydi — shuning uchun koʻk rangda."
+      },
+      "pulmonary_veins": {
+        "label": "Oʻpka venalari",
+        "info": "Oʻpkada kislorodga boyigan qonni chap boʻlmaga qaytaradi. Vena boʻlsa-da, kislorodga boy qon tashiydi."
+      },
+      "vena_cava": {
+        "label": "Kovak venalar",
+        "info": "Yuqori va pastki kovak venalar butun tanadan kislorodi kam qonni oʻng boʻlmaga olib keladi."
+      },
+      "coronary_arteries": {
+        "label": "Toj (koronar) arteriyalar",
+        "info": "Yurak muskulining oʻzini qon bilan taʼminlaydi. Ular tiqilib qolsa, yurak muskulining bir qismi nobud boʻladi — bu infarkt."
+      },
+      "cardiac_veins": {
+        "label": "Yurak venalari",
+        "info": "Yurak muskulidan ishlatilgan qonni yigʻib, oʻng boʻlmaga qaytaradi."
+      },
+      "valves": {
+        "label": "Yurak klapanlari",
+        "info": "Qonning faqat bir yoʻnalishda oqishini taʼminlaydigan eshikchalar: uch tavaqali, ikki tavaqali (mitral) va oʻpka klapani. Yurak urishidagi «tuk-tuk» ovozi — klapanlarning yopilishi."
+      },
+      "papillary": {
+        "label": "Soʻrgʻichsimon muskullar",
+        "info": "Qorinchalar ichidagi muskul doʻngliklari. Paylar orqali klapan tavaqalarini ushlab, ular orqaga ochilib ketmasligini taʼminlaydi."
+      }
+    }
+  },
+  "eye": {
+    "title": "Inson koʻzi",
+    "subtitle": "Oʻqi boʻylab kesilgan koʻrinish",
+    "explodable": true,
+    "parts": {
+      "cornea": {
+        "label": "Shox parda",
+        "info": "Koʻzning oldingi shaffof «oynasi». Yorugʻlik nurlarini eng koʻp aynan shu parda sindiradi. Unda qon tomirlari yoʻq."
+      },
+      "aqueous": {
+        "label": "Old kamera suyuqligi",
+        "info": "Shox parda bilan rangdor parda orasidagi tiniq suyuqlik. Shox parda va gavharni oziqlantiradi, koʻz ichidagi bosimni ushlab turadi."
+      },
+      "iris": {
+        "label": "Rangdor parda",
+        "info": "Koʻz rangini beradi. Oʻrtasidagi teshik — qorachiq. Yorugʻda qorachiq torayadi, qorongʻida kengayadi: shunday qilib koʻzga tushadigan yorugʻlik boshqariladi."
+      },
+      "lens": {
+        "label": "Gavhar",
+        "info": "Shaffof, egiluvchan linza. Shaklini oʻzgartirib, yaqin va uzoqdagi narsalarni aniq koʻrsatadi. Qarilikda egiluvchanligi kamayadi."
+      },
+      "ciliary": {
+        "label": "Kipriksimon tana",
+        "info": "Halqasimon muskul. Ingichka iplar orqali gavharni ushlab turadi: muskul qisqarsa, gavhar qavariqroq boʻlib, yaqin narsa aniq koʻrinadi."
+      },
+      "vitreous": {
+        "label": "Shishasimon tana",
+        "info": "Koʻz ichini toʻldirgan tiniq, quyuq modda. Koʻzning yumaloq shaklini saqlaydi va toʻr pardani joyida ushlab turadi."
+      },
+      "retina": {
+        "label": "Toʻr parda",
+        "info": "Yorugʻlikni sezuvchi qavat. Tayoqchalar qorongʻida, kolbachalar esa ranglarni koʻrishga yordam beradi. Sariq dogʻda koʻrish eng aniq boʻladi."
+      },
+      "choroid": {
+        "label": "Tomirli parda",
+        "info": "Qon tomirlariga boy oʻrta qavat. Toʻr pardaga kislorod va oziq moddalar yetkazadi, ortiqcha yorugʻlikni yutadi."
+      },
+      "sclera": {
+        "label": "Oqsil parda",
+        "info": "Koʻzning oq, pishiq tashqi qobigʻi. Koʻzni himoya qiladi va shaklini saqlaydi. Unga koʻz muskullari birikadi."
+      },
+      "nerve": {
+        "label": "Koʻrish nervi",
+        "info": "Toʻr pardadagi signallarni miyaga olib boradi — unda bir millionga yaqin tola bor. U chiqqan joyda yorugʻlik sezilmaydi: bu «koʻr dogʻ»."
+      },
+      "muscles": {
+        "label": "Koʻz muskullari",
+        "info": "Har bir koʻzni oltita muskul harakatlantiradi. Bu yerda yuqori va pastki toʻgʻri muskullar koʻrsatilgan: ular koʻzni tepaga va pastga buradi."
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Sayt loyihasi uchun (Root Directory = frontend).
+# Bu fayl ATAYLAB bor: ildizdagi .vercelignore `frontend/` ni chiqarib
+# tashlaydi — agar Vercel uni shu loyiha uchun ham o'qisa, loyiha o'z
+# kodini o'chirib yuborardi. Shu fayl borligi buni oldini oladi.
+build/
+node_modules/

@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "features": "Features",
+    "how": "How it works",
+    "demo": "Videos",
+    "lab": "Lab",
+    "roadmap": "Roadmap",
+    "team": "Team",
+    "cta": "Open the lab",
+    "menu": "Menu",
+    "language": "Language",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme",
+    "news": "News"
+  },
+  "hero": {
+    "badge": "3D lab with an AI tutor",
+    "title": "From the cell",
+    "titleAccent": "to the cosmos",
+    "subtitle": "OlamLab is a 3D science lab that runs in the browser. Students turn a model with hand gestures, take it apart and get an explanation from an AI tutor in Uzbek or Russian.",
+    "cta": "Open the lab",
+    "ctaVideo": "Watch the videos",
+    "caption": "Animal cell, recorded directly in the lab.",
+    "scale": {
+      "ribosome": "Ribosome",
+      "cell": "Cell",
+      "human": "Human",
+      "solar": "Solar System"
+    }
+  },
+  "stats": {
+    "badge": "In numbers",
+    "title": "What the lab has today",
+    "subtitle": "These are not plans. You can open all of it right now.",
+    "items": {
+      "modules": {
+        "label": "3D modules",
+        "hint": "From the cell to the Solar System"
+      },
+      "subjects": {
+        "label": "subjects",
+        "hint": "Biology, anatomy, chemistry, astronomy"
+      },
+      "parts": {
+        "label": "described parts",
+        "hint": "Select one and the board explains it"
+      },
+      "experiments": {
+        "label": "chemistry experiments",
+        "hint": "On a virtual bench, safely"
+      },
+      "molecules": {
+        "label": "molecules",
+        "hint": "Structures from PubChem data"
+      },
+      "reactions": {
+        "label": "animated reactions",
+        "hint": "See bonds break and form"
+      },
+      "questions": {
+        "label": "quiz questions",
+        "hint": "Every answer has an explanation"
+      },
+      "lessons": {
+        "label": "ready lessons",
+        "hint": "Step by step for the teacher"
+      }
+    }
+  },
+  "problem": {
+    "badge": "The problem",
+    "title": "Spatial topics are taught with flat pictures",
+    "subtitle": "Cells, skeletons and planets have volume. In a textbook, students see them from one side only.",
+    "items": [
+      {
+        "title": "Models and books fall short",
+        "desc": "You can't turn a picture around, open it up or take out a single part."
+      },
+      {
+        "title": "VR is costly and awkward",
+        "desc": "Every student needs a headset, and many schools can't afford that."
+      },
+      {
+        "title": "Real labs carry risk",
+        "desc": "A chemistry experiment needs equipment, reagents and safety supervision."
+      }
+    ]
+  },
+  "how": {
+    "badge": "How it works",
+    "title": "A browser and a webcam are enough",
+    "subtitle": "There is nothing to install and no sign-up.",
+    "steps": [
+      {
+        "title": "Open a model",
+        "desc": "Visit the site on a smart board, laptop or desktop and pick a topic."
+      },
+      {
+        "title": "Control it by hand",
+        "desc": "The camera recognises your hand. If there is no camera, use a mouse."
+      },
+      {
+        "title": "Ask the AI tutor",
+        "desc": "Select a part or ask a question. The answer comes as text and speech."
+      }
+    ],
+    "gesturesTitle": "Three gestures",
+    "gestures": [
+      {
+        "title": "Pinch",
+        "desc": "Move your hand to rotate the model, or hold still to select a part."
+      },
+      {
+        "title": "Fist to open palm",
+        "desc": "Open your fist to take the model apart. Repeat to put it back together."
+      },
+      {
+        "title": "Two palms",
+        "desc": "Move your palms apart to zoom in and together to zoom out."
+      }
+    ]
+  },
+  "features": {
+    "badge": "Features",
+    "title": "Four subjects in one lab",
+    "subtitle": "Look closely, experiment, ask questions and test yourself in one place.",
+    "groups": {
+      "explore": {
+        "title": "See it and handle it",
+        "items": {
+          "models": {
+            "title": "3D models",
+            "desc": "Cells, DNA, skeleton, brain, heart, eye, blood vessels and the Solar System."
+          },
+          "hands": {
+            "title": "Hand control",
+            "desc": "Teachers face the class and control the model from a distance. Camera video is processed on the device itself."
+          },
+          "explode": {
+            "title": "Take it apart",
+            "desc": "The cell separates into organelles, the heart into sections and the system into planets."
+          }
+        }
+      },
+      "science": {
+        "title": "Experiment and observe",
+        "items": {
+          "bench": {
+            "title": "Chemistry bench",
+            "desc": "Volcano, colour magic, elephant toothpaste and three more, with the equation and temperature on screen."
+          },
+          "molecules": {
+            "title": "Molecules and reactions",
+            "desc": "Eight molecules from water to caffeine, and five reactions that show how bonds change."
+          },
+          "space": {
+            "title": "Solar System",
+            "desc": "Eight planets, the Moon, Pluto and Saturn's rings, each selectable."
+          }
+        }
+      },
+      "ai": {
+        "title": "AI tutor",
+        "items": {
+          "tutor": {
+            "title": "Explanations",
+            "desc": "Prepares a short lesson on the part you select and answers in Uzbek and Russian."
+          },
+          "voice": {
+            "title": "Voice conversation",
+            "desc": "Ask through the microphone and listen to the answer, or type instead."
+          },
+          "compare": {
+            "title": "Comparison",
+            "desc": "Two models stand side by side while the AI builds a table of differences."
+          }
+        }
+      },
+      "classroom": {
+        "title": "For the classroom",
+        "items": {
+          "quiz": {
+            "title": "Quizzes",
+            "desc": "Multiple choice or free answers. The AI scores free answers as a percentage."
+          },
+          "lessons": {
+            "title": "Ready lessons",
+            "desc": "Step-by-step plans with notes on the cell, the human body and the Solar System."
+          },
+          "light": {
+            "title": "Lightweight models",
+            "desc": "Models are compressed from 270 MB to 28 MB, so they open faster on slow internet."
+          }
+        }
+      }
+    }
+  },
+  "demo": {
+    "badge": "Videos",
+    "title": "See the lab at work",
+    "subtitle": "Five short clips recorded in the running lab. No sound.",
+    "items": {
+      "cell": {
+        "title": "Animal cell",
+        "desc": "The model is rotated, taken apart into organelles and put back together."
+      },
+      "heart": {
+        "title": "Heart and blood flow",
+        "desc": "Blood moves through the parts of the heart, then the heart comes apart."
+      },
+      "chemistry": {
+        "title": "Chemistry experiments",
+        "desc": "Elephant toothpaste and colour magic on the virtual bench."
+      },
+      "dna": {
+        "title": "From DNA to chromosome",
+        "desc": "Four scales, from the double helix to the chromosome."
+      },
+      "solar": {
+        "title": "Solar System",
+        "desc": "The planets in motion, then spread apart."
+      }
+    }
+  },
+  "lab": {
+    "badge": "Live lab",
+    "title": "Try it right here",
+    "subtitle": "Pick a topic and start the lab.",
+    "start": "Start the lab",
+    "open": "Open in a new tab",
+    "note": "Best on a desktop, laptop or smart board. Allow the camera when asked, or use a mouse. The lab itself is available in Uzbek and Russian.",
+    "subjects": {
+      "biology": "Biology",
+      "anatomy": "Anatomy",
+      "chemistry": "Chemistry",
+      "astronomy": "Astronomy"
+    },
+    "models": {
+      "animal_cell": "Animal cell",
+      "plant_cell": "Plant cell",
+      "dna": "DNA",
+      "skeleton": "Skeleton",
+      "angiology": "Blood vessels",
+      "brain": "Brain",
+      "heart": "Heart",
+      "eye": "Eye",
+      "bench": "Chemistry bench",
+      "molecule": "Molecules",
+      "reaction": "Reactions",
+      "solar_system": "Solar System"
+    }
+  },
+  "roadmap": {
+    "badge": "Roadmap",
+    "title": "Launch stages",
+    "subtitle": "We start with a small trial and grow based on the results.",
+    "steps": [
+      {
+        "title": "Beta",
+        "desc": "A trial at 1-2 institutions with more than 500 students and 10 teachers, to collect feedback."
+      },
+      {
+        "title": "Official launch",
+        "desc": "The platform opens at the start of the school year."
+      },
+      {
+        "title": "Schools",
+        "desc": "A pilot in regular school lessons."
+      },
+      {
+        "title": "Ministry",
+        "desc": "We use the results to propose wider adoption."
+      }
+    ]
+  },
+  "tech": {
+    "badge": "Technology",
+    "title": "What it is built with",
+    "subtitle": "3D and hand tracking run in the browser. The AI has four providers: if one doesn't answer, the next one is tried."
+  },
+  "team": {
+    "badge": "Team",
+    "title": "The people behind the project",
+    "subtitle": "OlamLab is made by the Pinnacle team.",
+    "roles": {
+      "ceo": "Project manager, CEO",
+      "design": "Graphic designer",
+      "marketing": "Digital marketer"
+    },
+    "experience": "{{years}} years of experience",
+    "pinnacle": "Reach the top. Code the future."
+  },
+  "footer": {
+    "title": "Want to try it in class?",
+    "subtitle": "We welcome partnerships with schools, learning centres and universities.",
+    "contact": "Partnerships",
+    "credits": "3D model authors",
+    "models": {
+      "skeleton": "Skeleton",
+      "vessels": "Blood vessels",
+      "brain": "Brain",
+      "heart": "Heart"
+    },
+    "changed": "Models were compressed for the web."
+  },
+  "news": {
+    "badge": "News",
+    "title": "Latest from the project",
+    "subtitle": "Hackathons, partnerships and team life.",
+    "posts": {
+      "grand_final": {
+        "date": "27 December 2026",
+        "title": "Yoshlar Ventures states its intent to invest 40,000 US dollars in OlamLab",
+        "body": [
+          "At the closing ceremony of the National AI Hackathon Grand Final, Minister of Digital Technologies Sherzod Shermatov presented the Pinnacle team with an investment offer from the Yoshlar Ventures fund. The offer is a soft commitment: it expresses the fund's preliminary intent to invest 40,000 US dollars in the project.",
+          "Pinnacle won first place in the Navoi regional round and qualified for the Grand Final, held on 25-27 December. The team members belong to the Data Science club of the Customs Institute: Shahzoda Bobojonova, Diyor Xamrakulov and Umidjon Niyazov."
+        ],
+        "photos": [
+          "Group photo with the certificate",
+          "The team with the certificate by the stage",
+          "Group photo with participants",
+          "Speaking on stage",
+          "Outside the hackathon venue"
+        ]
+      }
+    }
+  }
+}

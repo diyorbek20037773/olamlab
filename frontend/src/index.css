@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800;900&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+/*!
+ * OlamLab — yo'nalish shartnomasi (build'da saqlanadi)
+ * THESIS  Sahifa = masshtab bo'ylab sayohat. Lab hujayradan koinotgacha
+ *         o'rgatadi; sahifa shu uzluksizlikning o'zi. Rad etadi: qorong'i
+ *         hero + uchta bir xil ikonka-kartochka (toifaning sukut javobi,
+ *         masshtabni ko'rsata olmaydi).
+ * WORLD   Fon — mahsulot tezisini ko'rsatuvchi video. Palitra shu videodan
+ *         o'lchangan: #5ad2f0 siyanit > #4d93da moviy > #7b78e8 indigo >
+ *         #a962dd binafsha > #e878ae pushti; yagona iliq signal #f8c98c
+ *         (galaktika oltini) faqat asosiy amalda. Unbounded + Manrope.
+ *         Kartochka yo'q — ingichka chiziqli observatoriya jadvali.
+ * STORY   O'qituvchi ko'radi: bitta lab ribosomadan galaktikagacha,
+ *         veb-kamera yetarli, o'zbek tilida, serversiz. Qiladi: Labni ochish.
+ * VIEW-1  Chapda spektr relsi; "Hujayradan / koinotgacha" Unbounded 900,
+ *         2-qatori pushti; izoh; oltin asosiy amal; 5 pog'onali masshtab
+ *         ko'rsatkichi 2x10^-8 m > 10^21 m. O'ng ochiq — galaktika ko'rinadi.
+ * FORM    Dunyo foydalanuvchi videosi bilan QOTIRILGAN (brief-pinned),
+ *         konsept ruleti o'tkazilmadi. Sahna: sinf + proyektor, chiroq past
+ *         -> qorong'i asos. Rang strategiyasi: to'liq palitra (5 rol + 1 iliq).
+ */
+
+/* ══════════════════════════════════════════════════════════════
+   OlamLab — "Hujayradan Koinotgacha"
+
+   Rang tizimi fon videosidan olingan: to'yingan piksellar
+   180° (siyanit) → 200° (moviy) → 240° (indigo) → 280° (binafsha)
+   → 320° (pushti) oralig'ida yotadi. Ya'ni palitraning O'ZI
+   sayohat: hujayra → inson → koinot. Har bo'lim shu spektrning
+   bitta nuqtasini egallaydi, tasodifiy rang tanlanmaydi.
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+  --font:   'Manrope', system-ui, -apple-system, sans-serif;
+  --font-d: 'Unbounded', 'Manrope', sans-serif;
+
+  /* Spektr — videodan o'lchab olingan */
+  --cyan:   #5ad2f0;   /* hujayra   */
+  --azure:  #4d93da;
+  --indigo: #7b78e8;   /* inson     */
+  --violet: #a962dd;
+  --rose:   #e878ae;   /* koinot    */
+  --gold:   #f8c98c;   /* galaktika yadrosi — faqat asosiy amal uchun */
+
+  --acc:    var(--cyan);
+  --acc2:   var(--indigo);
+  --acc3:   var(--violet);
+
+  /* Qorong'i asos — sukut bo'yicha. Sahna: o'qituvchi sinfda,
+     proyektor yoqilgan, chiroq pasaytirilgan. Oq sahifa bu
+     yerda ko'zni qamashtiradi. */
+  --void:   #03061c;
+  --deep:   #070c26;
+  --field:  #0d1440;
+
+  --bg:     var(--void);
+  --surf:   rgba(9, 15, 46, .58);
+  --surf2:  rgba(14, 22, 62, .48);
+  --surf3:  rgba(20, 30, 78, .40);
+  --brd:    rgba(126, 158, 226, .20);
+  --brd2:   rgba(126, 158, 226, .34);
+  --brd-a:  rgba(90, 210, 240, .62);
+
+  --t1:     #eef3ff;
+  --t2:     #c3d3f2;
+  --t3:     #93a8d4;
+
+  --ok:     #5ce0a8;  --ok-bg: rgba(92,224,168,.13);  --ok-b: rgba(92,224,168,.36);
+  --er:     #ff8098;  --er-bg: rgba(255,128,152,.13); --er-b: rgba(255,128,152,.36);
+  --wa:     var(--gold); --wa-bg: rgba(248,201,140,.13); --wa-b: rgba(248,201,140,.36);
+
+  /* Soyalar: ofset + yumshoq blur. Rangli halqa emas. */
+  --sh:     0 1px 3px rgba(0,0,0,.5);
+  --sh-md:  0 10px 30px -8px rgba(0,0,0,.62);
+  --sh-lg:  0 26px 64px -16px rgba(0,0,0,.72);
+  --sh-acc: 0 12px 34px -10px rgba(90,210,240,.36);
+
+  --nav:    rgba(3, 6, 28, .72);
+  --r:      4px;              /* asboblar burchagi — deyarli to'g'ri */
+  --ease:   cubic-bezier(.16,1,.3,1);
+}
+
+/* Kunduzgi variant — sahifa oqarib ketmaydi, xuddi shu koinot
+   ustidan yorug' parda tortiladi (video baribir ko'rinadi). */
+[data-theme="light"] {
+  --bg:     #eceffa;
+  --surf:   rgba(255,255,255,.80);
+  --surf2:  rgba(255,255,255,.66);
+  --surf3:  rgba(236,240,252,.72);
+  --brd:    rgba(30, 48, 108, .18);
+  --brd2:   rgba(30, 48, 108, .30);
+  --t1:     #0a1030;
+  --t2:     #33406e;
+  --t3:     #5a6796;
+  --nav:    rgba(240,243,253,.84);
+  --sh:     0 1px 3px rgba(16,26,64,.10);
+  --sh-md:  0 10px 30px -8px rgba(16,26,64,.16);
+  --sh-lg:  0 26px 64px -16px rgba(16,26,64,.20);
+}
+
+/* ══ ASOS ═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--t1);
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  font-weight:400;line-height:1.6;letter-spacing:-.006em;
+}
+h1,h2,h3,h4{font-family:var(--font-d);letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:3px}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--rose));border-radius:0}
+
+/* ══ FON VIDEOSI ════════════════════════════════════════════
+   Sahifaning fonidagi qatlam. Video — bezak emas: u aynan
+   labning o'zi o'rgatadigan uzluksizlikni ko'rsatadi
+   (anatomiya → hujayra/DNK → galaktika).                     */
+.bgvid-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bgvid{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  min-width:100%;min-height:100%;width:auto;height:auto;
+  object-fit:cover;
+}
+/* Parda — matn kontrasti uchun. Pastga tomon quyuqlashadi,
+   shuning uchun sarlavhalar har doim o'qiladi. */
+.bgvid-veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 80% at 78% 26%, rgba(3,6,28,0) 0%, rgba(3,6,28,.42) 46%, rgba(3,6,28,.86) 100%),
+    linear-gradient(180deg, rgba(3,6,28,.60) 0%, rgba(3,6,28,.30) 26%, rgba(3,6,28,.78) 72%, var(--void) 100%);
+}
+[data-theme="light"] .bgvid{opacity:.16;filter:saturate(.8)}
+[data-theme="light"] .bgvid-veil{
+  background:linear-gradient(180deg, rgba(236,239,250,.86) 0%, rgba(236,239,250,.70) 40%, rgba(236,239,250,.92) 100%);
+}
+
+/* ══ SPEKTR RELSI ═══════════════════════════════════════════
+   Chapdagi uzluksiz chiziq — sahifaning umurtqasi. Har bo'lim
+   shu chiziqning bir nuqtasida turadi, ya'ni scroll = sayohat. */
+.rail{position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--cyan) 0%,var(--azure) 26%,var(--indigo) 50%,var(--violet) 74%,var(--rose) 100%);
+  opacity:.72}
+.rail-node{position:absolute;left:-4px;width:9px;height:9px;border-radius:50%;
+  background:var(--void);border:1px solid currentColor}
+
+/* ══ SARLAVHA ═══════════════════════════════════════════════ */
+.wordmark{font-family:var(--font-d);font-weight:900;letter-spacing:-.05em;line-height:.88}
+.kicker{
+  font-family:var(--font-d);font-size:10px;font-weight:600;
+  letter-spacing:.30em;text-transform:uppercase;color:var(--t3);
+}
+.mono{font-family:'Manrope',monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* ══ KEYFRAMES ══════════════════════════════════════════════ */
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes su{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sl{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes orbit-cw{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes orbit-ccw{from{transform:rotate(360deg)}to{transform:rotate(0)}}
+/* Sahifaning YAGONA muallif harakati: spektr chizig'i bo'ylab
+   yorug'lik yuguradi — hujayradan koinotgacha. */
+@keyframes rail-run{0%{top:-14%}100%{top:104%}}
+
+.a-su{animation:su .62s var(--ease) both}
+.a-sl{animation:sl .5s var(--ease) both}
+.a-fd{animation:fd .5s ease both}
+.a-pop{animation:pop .45s var(--ease) both}
+.a-float{animation:float 5s ease-in-out infinite}
+.a-spin{animation:spin 1s linear infinite}
+.d0{animation-delay:0s}.d1{animation-delay:.07s}.d2{animation-delay:.14s}.d3{animation-delay:.21s}
+.d4{animation-delay:.28s}.d5{animation-delay:.36s}.d6{animation-delay:.45s}.d7{animation-delay:.55s}
+
+/* ══ NAVBAR ═════════════════════════════════════════════════ */
+.navbar{
+  position:sticky;top:0;z-index:200;height:66px;
+  background:var(--nav);
+  border-bottom:1px solid var(--brd);
+  backdrop-filter:blur(20px) saturate(1.3);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);
+}
+.nav-wrap{max-width:1400px;margin:0 auto;height:100%;padding:0 clamp(18px,3vw,36px);
+  display:flex;align-items:center;justify-content:space-between;gap:20px}
+.nav-link{
+  font-family:var(--font);font-size:13px;font-weight:600;color:var(--t2);
+  padding:8px 2px;margin:0 12px;border:none;background:none;cursor:pointer;
+  position:relative;letter-spacing:-.01em;transition:color .2s;
+}
+.nav-link::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:var(--cyan);transform:scaleX(0);transform-origin:left;
+  transition:transform .3s var(--ease);
+}
+.nav-link:hover{color:var(--t1)}
+.nav-link:hover::after{transform:scaleX(1)}
+.nav-link.on{color:var(--cyan)}
+.nav-link.on::after{transform:scaleX(1)}
+
+/* ══ TUGMALAR ═══════════════════════════════════════════════
+   Asosiy amal — galaktika yadrosining iliq oltini. Sahifada
+   yagona iliq rang, shuning uchun uni o'tkazib bo'lmaydi.    */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:var(--font-d);font-weight:600;cursor:pointer;border:none;
+  border-radius:2px;text-decoration:none;white-space:nowrap;
+  letter-spacing:-.01em;
+  transition:background .24s,color .24s,box-shadow .24s,transform .24s var(--ease);
+}
+.btn span{display:inline-flex;align-items:center;gap:9px}
+.btn-p{
+  background:var(--gold);color:#20140a;font-size:13px;padding:13px 26px;
+  box-shadow:0 10px 26px -10px rgba(248,201,140,.6);
+}
+.btn-p:hover{background:#ffdcab;transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(248,201,140,.7)}
+.btn-p:active{transform:translateY(0)}
+.btn-p:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none;background:var(--surf2);color:var(--t3)}
+.btn-lg{font-size:14.5px;padding:16px 34px}
+/* Ikkilamchi — kontursiz, faqat chiziq */
+.btn-g{
+  background:transparent;color:var(--t1);font-size:13px;padding:13px 24px;
+  border:1px solid var(--brd2);
+}
+.btn-g:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(90,210,240,.06)}
+
+/* ══ TUMBLER ════════════════════════════════════════════════ */
+.tgl{width:44px;height:24px;border-radius:12px;background:var(--surf2);
+  border:1px solid var(--brd);cursor:pointer;position:relative;padding:0;flex-shrink:0;
+  transition:border-color .25s}
+.tgl:hover{border-color:var(--brd2)}
+.tgl-k{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:var(--cyan);display:flex;align-items:center;justify-content:center;
+  font-size:9px;transition:transform .3s var(--ease),background .3s}
+[data-theme="dark"] .tgl-k{transform:translateX(20px);background:var(--violet)}
+
+/* ══ TARKIB ═════════════════════════════════════════════════ */
+.container{max-width:1400px;margin:0 auto;padding:0 clamp(18px,3vw,36px)}
+.card{border-radius:3px;background:var(--surf);border:1px solid var(--brd);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* Ma'lumot qatori — asbob ko'rsatkichi uslubida */
+.readout{display:flex;align-items:baseline;gap:10px;padding:12px 0;
+  border-top:1px solid var(--brd)}
+.readout b{font-family:var(--font-d);font-weight:800;font-size:15px;color:var(--t1)}
+
+/* ══ MODAL ══════════════════════════════════════════════════ */
+.doc-modal{position:fixed;inset:0;z-index:9000;background:rgba(3,6,28,.86);
+  backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px}
+.doc-box{width:100%;max-width:1100px;height:90vh;background:var(--deep);
+  border:1px solid var(--brd2);border-radius:4px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:var(--sh-lg)}
+.doc-head{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--brd);flex-shrink:0;gap:12px}
+
+/* ══ HARAKATNI KAMAYTIRISH ══════════════════════════════════
+   Tizimda harakat kamaytirilgan bo'lsa video ham to'xtaydi —
+   o'rniga poster kadri qoladi.                                */
+@media (prefers-reduced-motion: reduce) {
+  .bgvid{display:none}
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+.band{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  gap:clamp(20px,4vw,64px);align-items:start;
+  padding:clamp(38px,6vh,64px) 0;border-top:1px solid var(--brd);
+}
+.nav-links{display:flex;align-items:center}
+
+/* Mobil: ustunlar bittaga tushadi, navbar ikki qatorga yoyiladi —
+   toraytirilgan ikki ustun matnni siqib qo'yardi. */
+@media (max-width: 860px) {
+  .band{grid-template-columns:1fr;gap:18px}
+  .navbar{height:auto;padding:9px 0}
+  .nav-wrap{flex-wrap:wrap;gap:10px 8px;justify-content:space-between}
+  .nav-links{order:3;width:100%;justify-content:flex-start;
+             gap:2px;padding-top:2px;border-top:1px solid var(--brd)}
+  .nav-link{margin:0 10px 0 0;font-size:12.5px;padding:7px 0}
+  .nav-user{display:none !important}
+}
+@media (max-width: 420px) {
+  .btn-lg{width:100%}
+}

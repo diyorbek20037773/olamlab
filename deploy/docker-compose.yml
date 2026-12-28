@@ -1,0 +1,66 @@
+# Qo'lda emas, remote.sh orqali ishga tushiriladi (u API_TAG ni o'zi beradi).
+name: olamlab
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    # Caddyfile reliz ichida: reliz almashganda konteyner qayta yaratilmaydi, faqat reload.
+    command: ["caddy", "run", "--config", "/srv/releases/current/deploy/Caddyfile", "--adapter", "caddyfile"]
+    environment:
+      SITE_ADDRESS: "${DOMAIN:-:80}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      # Ichki tekshiruv porti: faqat serverning o'zidan ko'rinadi
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - "${OLAMLAB_ROOT:-/opt/olamlab}/releases:/srv/releases:ro"
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: 172.30.99.10
+    logging: *logging
+
+  api:
+    image: "olamlab-api:${API_TAG:?remote.sh orqali ishga tushiring}"
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: "${OLAMLAB_ROOT:-/opt/olamlab}/.env"
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      HOST: 0.0.0.0
+      # Limitlar har o'quvchining haqiqiy IP'si bo'yicha sanalishi uchun: faqat Caddy'ga ishonamiz
+      TRUSTED_PROXIES: 172.30.99.10
+    networks:
+      default:
+        ipv4_address: 172.30.99.11
+    # Port tashqariga ochilmaydi, faqat Caddy ko'radi
+    expose:
+      - "8080"
+    mem_limit: 400m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.99.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:

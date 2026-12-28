@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "features": "Imkoniyatlar",
+    "how": "Qanday ishlaydi",
+    "demo": "Video",
+    "lab": "Lab",
+    "roadmap": "Reja",
+    "team": "Jamoa",
+    "cta": "Labni ochish",
+    "menu": "Menyu",
+    "language": "Til",
+    "toLight": "Yorug' temaga o'tish",
+    "toDark": "Qorong'i temaga o'tish",
+    "news": "Yangiliklar"
+  },
+  "hero": {
+    "badge": "3D laboratoriya va AI ustoz",
+    "title": "Hujayradan",
+    "titleAccent": "koinotgacha",
+    "subtitle": "OlamLab brauzerda ishlaydigan 3D laboratoriya. O'quvchi modelni qo'l harakati bilan aylantiradi, qismlarga ajratadi va AI ustozdan o'zbek tilida tushuntirish oladi.",
+    "cta": "Labni ochish",
+    "ctaVideo": "Videoni ko'rish",
+    "caption": "Hayvon hujayrasi. Yozuv to'g'ridan-to'g'ri labdan olingan.",
+    "scale": {
+      "ribosome": "Ribosoma",
+      "cell": "Hujayra",
+      "human": "Inson",
+      "solar": "Quyosh tizimi"
+    }
+  },
+  "stats": {
+    "badge": "Raqamlarda",
+    "title": "Labda hozir nima bor",
+    "subtitle": "Bu raqamlar reja emas. Hammasini hozir ochib ko'rish mumkin.",
+    "items": {
+      "modules": {
+        "label": "3D bo'lim",
+        "hint": "Hujayradan Quyosh tizimigacha"
+      },
+      "subjects": {
+        "label": "fan",
+        "hint": "Biologiya, anatomiya, kimyo, astronomiya"
+      },
+      "parts": {
+        "label": "izohli qism",
+        "hint": "Tanlansa, ta'rifi doskaga yoziladi"
+      },
+      "experiments": {
+        "label": "kimyo tajribasi",
+        "hint": "Virtual stolda, xavfsiz"
+      },
+      "molecules": {
+        "label": "molekula",
+        "hint": "Tuzilishi PubChem ma'lumotidan"
+      },
+      "reactions": {
+        "label": "jonli reaksiya",
+        "hint": "Bog'lar uzilishi va hosil bo'lishi"
+      },
+      "questions": {
+        "label": "test savoli",
+        "hint": "Har javobga izoh bilan"
+      },
+      "lessons": {
+        "label": "tayyor dars",
+        "hint": "O'qituvchi uchun qadamma-qadam"
+      }
+    }
+  },
+  "problem": {
+    "badge": "Muammo",
+    "title": "Fazoviy mavzu yassi rasmda o'rgatiladi",
+    "subtitle": "Hujayra, skelet va sayyoralar hajmli. Darslikda esa o'quvchi ularni faqat bir tomondan ko'radi.",
+    "items": [
+      {
+        "title": "Maket va kitob yetarli emas",
+        "desc": "Rasmni aylantirib, ichini ochib yoki qismini alohida olib ko'rib bo'lmaydi."
+      },
+      {
+        "title": "VR qimmat va noqulay",
+        "desc": "Har bir o'quvchiga ko'zoynak kerak bo'ladi. Ko'p maktab bunga mablag' topa olmaydi."
+      },
+      {
+        "title": "Laboratoriyada xavf bor",
+        "desc": "Kimyo tajribasi jihoz, reaktiv va xavfsizlik nazoratini talab qiladi."
+      }
+    ]
+  },
+  "how": {
+    "badge": "Qanday ishlaydi",
+    "title": "Brauzer va veb-kamera yetarli",
+    "subtitle": "Dastur o'rnatilmaydi, ro'yxatdan o'tish shart emas.",
+    "steps": [
+      {
+        "title": "Modelni oching",
+        "desc": "Smart doska, noutbuk yoki kompyuterda saytga kiring va mavzuni tanlang."
+      },
+      {
+        "title": "Qo'lingiz bilan boshqaring",
+        "desc": "Kamera qo'lingizni taniydi. Kamera bo'lmasa, sichqoncha ham ishlaydi."
+      },
+      {
+        "title": "AI ustozdan so'rang",
+        "desc": "Qismni tanlang yoki savol bering. Javob matn va ovoz bilan keladi."
+      }
+    ],
+    "gesturesTitle": "Uchta harakat",
+    "gestures": [
+      {
+        "title": "Chimdish",
+        "desc": "Surganda model aylanadi, joyida ushlab tursangiz qism tanlanadi."
+      },
+      {
+        "title": "Musht va kaft",
+        "desc": "Mushtni ochsangiz model qismlarga ajraladi, takrorlasangiz yig'iladi."
+      },
+      {
+        "title": "Ikki kaft",
+        "desc": "Kaftlar uzoqlashsa model kattalashadi, yaqinlashsa kichrayadi."
+      }
+    ]
+  },
+  "features": {
+    "badge": "Imkoniyatlar",
+    "title": "Bitta laboratoriyada to'rtta fan",
+    "subtitle": "Ko'rish, tajriba qilish, savol berish va bilimni tekshirish bir joyda.",
+    "groups": {
+      "explore": {
+        "title": "Ko'rish va ushlash",
+        "items": {
+          "models": {
+            "title": "3D modellar",
+            "desc": "Hujayralar, DNK, skelet, miya, yurak, ko'z, qon tomirlar va Quyosh tizimi."
+          },
+          "hands": {
+            "title": "Qo'l harakati",
+            "desc": "O'qituvchi sinfga qarab turib modelni masofadan boshqaradi. Kamera tasviri qurilmaning o'zida qayta ishlanadi."
+          },
+          "explode": {
+            "title": "Qismlarga ajratish",
+            "desc": "Hujayra organoidlarga, yurak bo'laklarga, tizim sayyoralarga ajraladi."
+          }
+        }
+      },
+      "science": {
+        "title": "Tajriba va kuzatish",
+        "items": {
+          "bench": {
+            "title": "Kimyo tajriba stoli",
+            "desc": "Vulqon, rang sehri, fil tish pastasi va yana uchta tajriba. Tenglama va harorat ekranda."
+          },
+          "molecules": {
+            "title": "Molekula va reaksiyalar",
+            "desc": "Suvdan kofeingacha sakkizta molekula. Beshta reaksiyada bog'lar qanday o'zgarishi ko'rinadi."
+          },
+          "space": {
+            "title": "Quyosh tizimi",
+            "desc": "Sakkiz sayyora, Oy, Pluton va Saturn halqasi. Har biri alohida tanlanadi."
+          }
+        }
+      },
+      "ai": {
+        "title": "AI ustoz",
+        "items": {
+          "tutor": {
+            "title": "Tushuntirish",
+            "desc": "Tanlangan qism haqida qisqa dars tayyorlaydi. O'zbek va rus tillarida javob beradi."
+          },
+          "voice": {
+            "title": "Ovozli suhbat",
+            "desc": "Savolni mikrofonga ayting, javobni eshiting. Yozma savol ham bo'ladi."
+          },
+          "compare": {
+            "title": "Taqqoslash",
+            "desc": "Ikki model yonma-yon turadi, AI farqlarini jadval qilib beradi."
+          }
+        }
+      },
+      "classroom": {
+        "title": "Sinf uchun",
+        "items": {
+          "quiz": {
+            "title": "Testlar",
+            "desc": "Variantli test yoki erkin javob. Erkin javobni AI foizda baholaydi."
+          },
+          "lessons": {
+            "title": "Tayyor darslar",
+            "desc": "Hujayra, inson tanasi va Quyosh tizimi bo'yicha qadamma-qadam reja va eslatmalar."
+          },
+          "light": {
+            "title": "Yengil modellar",
+            "desc": "Modellar 270 MB dan 28 MB gacha siqilgan, sekin internetda ham tezroq ochiladi."
+          }
+        }
+      }
+    }
+  },
+  "demo": {
+    "badge": "Video",
+    "title": "Lab ishlayotganini ko'ring",
+    "subtitle": "Beshta qisqa klip, hammasi ishlab turgan labdan yozib olingan. Ovozsiz.",
+    "items": {
+      "cell": {
+        "title": "Hayvon hujayrasi",
+        "desc": "Model aylantiriladi, organoidlarga ajratiladi va qayta yig'iladi."
+      },
+      "heart": {
+        "title": "Yurak va qon oqimi",
+        "desc": "Qon yurak bo'limlaridan ketma-ket o'tadi, so'ng yurak qismlarga ajraladi."
+      },
+      "chemistry": {
+        "title": "Kimyo tajribalari",
+        "desc": "«Fil tish pastasi» va «Rang sehri» tajribalari virtual stolda."
+      },
+      "dna": {
+        "title": "DNKdan xromosomagacha",
+        "desc": "Qo'sh spiraldan xromosomagacha to'rtta o'lcham."
+      },
+      "solar": {
+        "title": "Quyosh tizimi",
+        "desc": "Sayyoralar harakati va ularning ajratilgan ko'rinishi."
+      }
+    }
+  },
+  "lab": {
+    "badge": "Jonli lab",
+    "title": "Shu yerning o'zida sinab ko'ring",
+    "subtitle": "Mavzuni tanlang va labni ishga tushiring.",
+    "start": "Labni ishga tushirish",
+    "open": "Alohida oynada ochish",
+    "note": "Kompyuter, noutbuk yoki smart doska tavsiya etiladi. Kamera so'ralganda ruxsat bering yoki sichqoncha bilan boshqaring. Lab tillari: o'zbek va rus.",
+    "subjects": {
+      "biology": "Biologiya",
+      "anatomy": "Anatomiya",
+      "chemistry": "Kimyo",
+      "astronomy": "Astronomiya"
+    },
+    "models": {
+      "animal_cell": "Hayvon hujayrasi",
+      "plant_cell": "O'simlik hujayrasi",
+      "dna": "DNK",
+      "skeleton": "Skelet",
+      "angiology": "Qon tomirlar",
+      "brain": "Miya",
+      "heart": "Yurak",
+      "eye": "Ko'z",
+      "bench": "Tajriba stoli",
+      "molecule": "Molekulalar",
+      "reaction": "Reaksiyalar",
+      "solar_system": "Quyosh tizimi"
+    }
+  },
+  "roadmap": {
+    "badge": "Reja",
+    "title": "Ishga tushirish bosqichlari",
+    "subtitle": "Kichik sinovdan boshlab, natijaga qarab kengayamiz.",
+    "steps": [
+      {
+        "title": "Beta versiya",
+        "desc": "1-2 ta ta'lim muassasasida 500 dan ortiq o'quvchi va 10 dan ortiq o'qituvchi bilan sinov. Fikr-mulohaza yig'amiz."
+      },
+      {
+        "title": "Rasmiy ishga tushirish",
+        "desc": "O'quv yili boshidan platformani rasman ochamiz."
+      },
+      {
+        "title": "Maktablar",
+        "desc": "Maktab o'quvchilari uchun darslarda pilot sifatida qo'llaymiz."
+      },
+      {
+        "title": "Vazirlik",
+        "desc": "Natijalar asosida ommaviy joriy etishni taklif qilamiz."
+      }
+    ]
+  },
+  "tech": {
+    "badge": "Texnologiya",
+    "title": "Nimadan qurilgan",
+    "subtitle": "3D va qo'l kuzatish brauzerning o'zida ishlaydi. AI uchun to'rtta provayder bor: biri javob bermasa, keyingisi sinaladi."
+  },
+  "team": {
+    "badge": "Jamoa",
+    "title": "Loyiha ortidagi jamoa",
+    "subtitle": "OlamLab'ni Pinnacle jamoasi yaratmoqda.",
+    "roles": {
+      "ceo": "Loyiha menejeri, CEO",
+      "design": "Grafik dizayner",
+      "marketing": "Raqamli marketolog"
+    },
+    "experience": "{{years}} yillik tajriba",
+    "pinnacle": "Cho'qqiga intil, kelajakni kodla."
+  },
+  "footer": {
+    "title": "Darsda sinab ko'rmoqchimisiz?",
+    "subtitle": "Maktab, o'quv markazi va universitetlar bilan hamkorlikka ochiqmiz.",
+    "contact": "Hamkorlik uchun",
+    "credits": "3D modellar mualliflari",
+    "models": {
+      "skeleton": "Skelet",
+      "vessels": "Qon tomirlar",
+      "brain": "Miya",
+      "heart": "Yurak"
+    },
+    "changed": "Modellar veb uchun siqilgan."
+  },
+  "news": {
+    "badge": "Yangiliklar",
+    "title": "Loyihadagi so'nggi voqealar",
+    "subtitle": "Hakatonlar, hamkorlik va jamoa hayotidan.",
+    "posts": {
+      "grand_final": {
+        "date": "2026-yil 27-dekabr",
+        "title": "«Yoshlar Ventures» fondi OlamLab'ga 40 ming AQSh dollari kiritish niyatini bildirdi",
+        "body": [
+          "«National AI Hackathon» Grand Finalining yakuniy marosimida Raqamli texnologiyalar vaziri Sherzod Shermatov «Pinnacle» jamoasiga «Yoshlar Ventures» fondining investitsiya taklifini taqdim etdi. Taklif soft commitment maqomida: u fondning loyihaga 40 ming AQSh dollari kiritish bo'yicha dastlabki niyatini anglatadi.",
+          "«Pinnacle» Navoiy viloyatidagi saralash bosqichida birinchi o'rinni egallab, 25-27-dekabr kunlari o'tgan Grand Finalga yo'llanma olgan edi. Jamoada Bojxona institutining «Data Science» to'garagi a'zolari Shahzoda Bobojonova, Diyor Xamrakulov va Umidjon Niyazov ishtirok etdi."
+        ],
+        "photos": [
+          "Sertifikat bilan umumiy surat",
+          "Jamoa sahna oldida sertifikat bilan",
+          "Ishtirokchilar bilan umumiy surat",
+          "Sahnadagi chiqish",
+          "Hakaton o'tgan bino oldida"
+        ]
+      }
+    }
+  }
+}

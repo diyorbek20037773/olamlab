@@ -1,0 +1,80 @@
+# SITE_ADDRESS: ":80" (faqat IP) yoki domen(lar). Domen bo'lsa HTTPS avtomatik.
+
+(olamlab) {
+	encode zstd gzip
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Sayt labni o'z ichida iframe bilan ochishi mumkin
+		X-Frame-Options SAMEORIGIN
+		# Qo'l kuzatish va ovoz: kamera va mikrofon o'z domenimizga ruxsat
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()"
+	}
+	# CSP ataylab yo'q: lab MediaPipe'ni jsdelivr/unpkg'dan, shriftlarni Google'dan
+	# oladi va WebAssembly ishlatadi. CSP faqat haqiqiy kamera testi bilan qo'shilsin.
+
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=2592000"
+
+	redir /lab /lab/{?query} 308
+
+	handle /api/* {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy {$API_UPSTREAM:api:8080}
+	}
+
+	handle {
+		route {
+			root * {$RELEASES_DIR:/srv/releases}/current/dist_all
+
+			# Yo'q asset uchun index.html emas, 404 (aks holda HTML keshlanib qoladi)
+			@missing {
+				path /assets/* /static/* /lab/assets/* /lab/models/* /lab/draco/*
+				not file
+			}
+			error @missing 404
+
+			# Qolgan hammasi (index.html ham): har safar serverdan so'raladi (ETag/304)
+			header Cache-Control "no-cache"
+
+			@day {
+				path /video/* /team/* /news/*
+				file
+			}
+			header @day Cache-Control "public, max-age=86400"
+
+			# vercel.json dagi qoidalar bilan bir xil
+			@immutable {
+				path /assets/* /static/* /lab/assets/* /lab/models/* /lab/draco/* /olamlab-bg.mp4 /olamlab-bg.jpg
+				file
+			}
+			header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+			@glb path *.glb
+			header @glb Content-Type model/gltf-binary
+
+			handle /lab/* {
+				try_files {path} /lab/index.html
+				file_server
+			}
+			handle {
+				try_files {path} /index.html
+				file_server
+			}
+		}
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	log
+	import olamlab
+}
+
+# Deploy tekshiruvi: DNS va sertifikatga bog'liq emas, tashqaridan ko'rinmaydi
+http://:8081 {
+	import olamlab
+}
