@@ -18,10 +18,13 @@ export function createStore(dir) {
 
   const state = { offset: 0, group: null, asked: {}, drafts: {}, answers: {}, skipped: [], lastReminder: null, ...json(p('state.json'), {}) };
   const feed = json(p('public/feed.json'), { items: [] });
+  const links = json(p('public/links.json'), {});
 
   return {
     state,
     feed,
+    links,
+    saveLinks: () => write(p('public/links.json'), JSON.stringify(links)),
     save: () => write(p('state.json'), JSON.stringify(state, null, 1)),
     saveFeed() {
       feed.items.sort((a, b) => b.date - a.date);

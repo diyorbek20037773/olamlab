@@ -19,12 +19,18 @@ export function createTelegram(token, { fetch: f = fetch, sleep = (ms) => new Pr
     throw Object.assign(new Error(`${method}: ${res.error_code} ${res.description}`), { code: res.error_code });
   }
 
+  // Yuklab olishni takrorlash xavfsiz, shuning uchun aloqa bir lahza uzilsa rasm yo'qolmaydi
   async function download(fileId) {
-    const file = await call('getFile', { file_id: fileId });
-    try {
-      const res = await f(`https://api.telegram.org/file/bot${token}/${file.file_path}`, { signal: AbortSignal.timeout(60_000) });
-      if (res.ok) return Buffer.from(await res.arrayBuffer());
-    } catch { /* pastda umumiy xato */ }
+    for (let i = 0; i < 4; i++) {
+      if (i) await sleep(i * 2000);
+      try {
+        const file = await call('getFile', { file_id: fileId });
+        const res = await f(`https://api.telegram.org/file/bot${token}/${file.file_path}`, { signal: AbortSignal.timeout(60_000) });
+        if (res.ok) return Buffer.from(await res.arrayBuffer());
+      } catch (e) {
+        if (e.code) throw e; // Telegram aniq rad etdi
+      }
+    }
     throw new Error('fayl yuklanmadi');
   }
 

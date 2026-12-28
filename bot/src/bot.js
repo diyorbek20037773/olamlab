@@ -1,14 +1,42 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { EVENTS, QUESTIONS } from './content.js';
+import { EVENTS, LINKS, QUESTIONS, isProfile } from './content.js';
 
 const MAX_PHOTOS = 10; // Telegram albomi chegarasi
 const CAPTION = 1024;
 const MESSAGE = 4096;
 const ADMIN = ['creator', 'administrator'];
-const byKey = (k) => EVENTS.find((e) => e.key === k);
+const byKey = (k) => {
+  const x = k?.toLowerCase();
+  return EVENTS.find((e) => e.key === x || e.names.includes(x));
+};
 const tagOf = (text) => EVENTS.find((e) => new RegExp(`#${e.key}\\b`, 'i').test(text ?? ''));
+
+// Matndagi havolalarni egasiga ajratadi: [{ id, url }]. Egasi noaniq profilda id bo'lmaydi.
+export function findLinks(text, sender = '') {
+  const out = [];
+  for (const line of text.split('\n')) {
+    for (const raw of line.match(/(?:https?:\/\/|(?:www\.)?(?:linkedin|youtube|instagram)\.com\/)[^\s<>"')]+/gi) ?? []) {
+      let u;
+      let url;
+      try {
+        u = new URL(/^https?:/i.test(raw) ? raw : `https://${raw}`);
+        url = `https://${u.hostname}${decodeURI(u.pathname)}`.replace(/[.,;]+$/, '');
+      } catch {
+        continue;
+      }
+      if (isProfile(u)) {
+        const own = [url, line.replace(raw, ''), sender].map((s) => LINKS.filter((l) => l.member?.test(s))).find((l) => l.length === 1);
+        out.push({ id: own?.[0].id, url });
+      } else {
+        const l = LINKS.find((x) => x.match?.(u));
+        if (l) out.push({ id: l.id, url });
+      }
+    }
+  }
+  return out;
+}
 
 export function split(text, max = MESSAGE) {
   const out = [];
@@ -35,7 +63,7 @@ function photoOf(m) {
 }
 
 export function createBot({ tg, store, channel, now = () => new Date(), log = () => {} }) {
-  const { state, feed } = store;
+  const { state, feed, links } = store;
   const channelName = channel.replace('@', '').toLowerCase();
   let me;
   let touched = new Set(); // albomning har bir rasmiga emas, postga bitta javob
@@ -63,15 +91,22 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
   async function askEvent(e) {
     const p = store.post(e.key);
     const need = [!p.text && 'matn', !p.photos.length && 'rasmlar'].filter(Boolean).join(' va ');
-    const m = await say(`📌 ${e.title}\n\nKanal va sayt uchun ${need} kerak. Shu xabarga «Javob» (Reply) qilib yuboring: nima bo'lgani, sanasi, joyi, natijasi.`);
+    const m = await say(`📌 ${e.title}: ${need} kerak. Shu xabarga javob qilib yuboring.`);
     state.asked[m.message_id] = `event:${e.key}`;
+  }
+
+  const missingLinks = () => LINKS.filter((l) => !links[l.id]);
+  async function askLinks() {
+    const need = missingLinks();
+    state.linksAsked = true;
+    if (need.length) await say(`🔗 Havolalarni tashlang:\n${need.map((l) => `• ${l.label}`).join('\n')}`);
   }
 
   async function askNext() {
     const waiting = new Set(Object.values(state.asked));
     const open = openQuestions();
     if (!open.length || open.some((q) => waiting.has(`q:${q.id}`))) return;
-    const m = await say(`❓ ${open[0].text}\n\nShu xabarga «Javob» (Reply) qilib yozing.`);
+    const m = await say(`❓ ${open[0].text}\nShu xabarga javob qilib yozing.`);
     state.asked[m.message_id] = `q:${open[0].id}`;
   }
 
@@ -87,7 +122,8 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return `${e.title}: ${label[status(e)] ?? `🔴 ${p.text ? 'matn bor' : "matn yo'q"}, ${p.photos.length} ta rasm`}`;
     });
     const q = openQuestions();
-    return `📊 Holat\n\nPostlar (vaqt tartibida):\n${lines.join('\n')}\n\nJavob kutayotgan savollar: ${q.length}\n${q.map((x) => `• ${x.text}`).join('\n')}`.trim();
+    const need = [...missingLinks().map((l) => l.label), ...q.map((x) => x.text)];
+    return `📊 Holat\n\n${lines.join('\n')}${need.length ? `\n\nKerak:\n${need.map((x) => `• ${x}`).join('\n')}` : ''}`;
   }
 
   // ---------- Qoralama va kanal ----------
@@ -127,6 +163,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       reply_markup: { inline_keyboard: [[{ text: '✅ Kanal va saytga chiqarish', callback_data: `pub:${key}:${hash(p)}` }]] },
     });
     for (const id of [...sent.map((x) => x.message_id), m.message_id]) state.drafts[id] = key;
+    state.shown = { ...state.shown, [key]: hash(p) };
   }
 
   async function publish(key, wanted) {
@@ -211,16 +248,28 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     }
     if (name === 'savollar') {
       for (const e of EVENTS.filter((x) => status(x) === 'open')) await askEvent(e);
+      await askLinks();
       for (const [id, v] of Object.entries(state.asked)) if (v.startsWith('q:')) delete state.asked[id];
       return askNext();
     }
-    if (byKey(name)) return addTo(name, m.reply_to_message ? albumOf(m.reply_to_message) : [m]);
+    if (byKey(name)) {
+      const { key } = byKey(name);
+      const target = m.reply_to_message;
+      // Botning o'z savoli material emas
+      if (target?.from?.id === me.id) return say(`Bu mening xabarim. Rasm yoki matnning o'ziga javob qilib /${key} yozing.`);
+      if (target) return addTo(key, albumOf(target));
+      // «/Grand Final» deb yozilganda «Final» post matni emas
+      const rest = (m.text ?? m.caption).replace(/^\/\S+\s*/, '');
+      if (!photoOf(m) && rest.length < 20) return say(`Rasm yoki matnga javob qilib /${key} yozing.`);
+      return addTo(key, [m]);
+    }
     if (name === 'otkaz' || name === 'ochir') {
       if (!await isAdmin(m.from?.id)) return say('Bu buyruq faqat kanal adminlari uchun.');
       if (name === 'otkaz') {
-        if (!byKey(arg)) return say(`Masalan: /otkaz ${EVENTS[0].key}`);
-        if (!state.skipped.includes(arg)) state.skipped.push(arg);
-        return say(`${byKey(arg).title}: o'tkazib yuborildi.`);
+        const e = byKey(arg);
+        if (!e) return say(`Masalan: /otkaz ${EVENTS[0].key}`);
+        if (!state.skipped.includes(e.key)) state.skipped.push(e.key);
+        return say(`${e.title}: o'tkazib yuborildi.`);
       }
       const id = Number(arg?.match(/(\d+)\/?$/)?.[1]);
       const i = feed.items.findIndex((x) => x.ids.includes(id));
@@ -264,6 +313,15 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return command(m, cmd[1].toLowerCase(), cmd[3]);
     }
 
+    const found = findLinks(text, m.from?.first_name);
+    if (found.length) {
+      for (const f of found) if (f.id) links[f.id] = f.url;
+      store.saveLinks();
+      const left = missingLinks().map((l) => l.label);
+      await say(`✔️ ${found.map((f) => LINKS.find((l) => l.id === f.id)?.label ?? `${f.url} kimniki? Ismi bilan qayta yuboring`).join(', ')}\n${left.length ? `Qoldi: ${left.join(', ')}` : 'Hamma havola bor.'}`);
+      if (!m.photo && !m.document) return;
+    }
+
     const reply = m.reply_to_message?.message_id;
     if (state.drafts[reply]) return addTo(state.drafts[reply], [m], { replace: true });
     const asked = state.asked[reply];
@@ -273,7 +331,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       const first = !state.answers[id];
       (state.answers[id] ??= []).push({ from: m.from?.first_name, text, at: now().toISOString() });
       if (first) {
-        await say('Rahmat, yozib oldim.', { reply_parameters: { message_id: m.message_id } });
+        await say('✔️ Yozib oldim.', { reply_parameters: { message_id: m.message_id } });
         await askNext();
       }
       return;
@@ -290,8 +348,9 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     state.group = chat.id;
     store.save();
     log({ msg: 'guruh ulandi' });
-    await say("Salom! Men OlamLab yordamchisiman. Kanal va sayt uchun material yig'aman, yetishmagan ma'lumotni so'rayman. Guruhdagi xabarlarni shu ish uchun saqlayman.\n\nBuyruqlar: /yordam");
+    await say("Salom! Men OlamLab yordamchisiman. Post, havola va loyiha ma'lumotlarini yig'aman. Guruhdagi xabarlarni shu ish uchun saqlayman. Buyruqlar: /yordam");
     for (const e of EVENTS.filter((x) => status(x) === 'open')) await askEvent(e);
+    await askLinks();
     await askNext();
   }
 
@@ -327,6 +386,16 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return me;
     },
 
+    // Ishga tushganda: navbatdagi tayyor post hali ko'rsatilmagan bo'lsa, guruhga chiqaradi
+    async resume() {
+      if (!state.group) return;
+      const next = EVENTS.find((e) => !['published', 'skipped'].includes(status(e)));
+      if (next && status(next) === 'ready' && state.shown?.[next.key] !== hash(store.post(next.key))) await preview(next.key);
+      if (!state.linksAsked) await askLinks();
+      await askNext();
+      store.save();
+    },
+
     async batch(updates) {
       touched = new Set();
       for (const u of updates) {
@@ -356,7 +425,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       if (state.lastReminder === day || (!firstDay && (hour < 10 || hour >= 20))) return;
       state.lastReminder = day;
       store.save();
-      if (!firstDay && (EVENTS.some((e) => ['open', 'ready'].includes(status(e))) || openQuestions().length)) await say(report());
+      if (!firstDay && (EVENTS.some((e) => ['open', 'ready'].includes(status(e))) || openQuestions().length || missingLinks().length)) await say(report());
     },
   };
 }

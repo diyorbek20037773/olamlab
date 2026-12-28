@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createBot, split } from '../src/bot.js';
+import { createBot, findLinks, split } from '../src/bot.js';
 import { createStore } from '../src/store.js';
 import { createTelegram } from '../src/telegram.js';
 import { EVENTS, QUESTIONS } from '../src/content.js';
@@ -72,8 +72,8 @@ test("begona guruhga ulanmaydi, kanal admini bor guruhga ulanadi", async (t) => 
 test('savolga javob saqlanadi va keyingi savol beriladi', async (t) => {
   const s = setup(t);
   await s.start();
-  await s.send(s.msg({ text: 'https://linkedin.com/in/x', ...s.askedId(`q:${QUESTIONS[0].id}`) }));
-  assert.equal(s.store.state.answers[QUESTIONS[0].id][0].text, 'https://linkedin.com/in/x');
+  await s.send(s.msg({ text: 'Ha, shunday', ...s.askedId(`q:${QUESTIONS[0].id}`) }));
+  assert.equal(s.store.state.answers[QUESTIONS[0].id][0].text, 'Ha, shunday');
   assert.ok(s.texts().at(-1).includes(QUESTIONS[1].text));
 });
 
@@ -190,6 +190,40 @@ test("kanaldagi post, tahrir, forward va o'chirish", async (t) => {
   await s.send(s.msg({ text: '/ochir https://t.me/OlamLab/11' }, ADMIN));
   assert.equal(s.store.feed.items.length, 1);
   assert.equal(fs.readdirSync(path.join(s.dir, 'public/photos')).length, 0);
+});
+
+test("havola egasi: havoladan, qatordan, yuboruvchidan; noaniq bo'lsa taxmin qilinmaydi", async (t) => {
+  assert.deepEqual(findLinks('https://www.linkedin.com/in/umid-niyozov?x=1'), [{ id: 'umidjon', url: 'https://www.linkedin.com/in/umid-niyozov' }]);
+  assert.deepEqual(findLinks('Shahzoda: linkedin.com/in/abc\nDiyor: https://linkedin.com/in/zzz').map((x) => x.id), ['shahzoda', 'diyor']);
+  assert.equal(findLinks('https://linkedin.com/in/abc', 'Шахзода')[0].id, 'shahzoda');
+  assert.equal(findLinks('https://linkedin.com/in/abc', 'Diyorbek')[0].id, undefined);
+  assert.deepEqual(findLinks('https://linkedin.com/company/olamlab https://youtube.com/@olamlab https://instagram.com/olamlab').map((x) => x.id), ['linkedin', 'youtube', 'instagram']);
+  assert.deepEqual(findLinks('https://linkedin.com.evil.uz/in/umid https://youtube.com/watch?v=1 javascript:alert(1)'), []);
+  const s = setup(t);
+  await s.start();
+  await s.send(s.msg({ text: 'https://youtube.com/@olamlab' }));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(s.dir, 'public/links.json'), 'utf8')), { youtube: 'https://youtube.com/@olamlab' });
+});
+
+test("«/Grand Final» tushuniladi, botning o'z savoli materialga tushmaydi", async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.send(s.msg({ text: '/EdTech', reply_to_message: { message_id: 5, from: { id: 9 }, text: 'bot savoli' } }));
+  assert.equal(s.store.post('edtech').text, '');
+  await s.send(s.msg({ text: '/Grand Final' }));
+  assert.equal(s.store.post('grand_final').text, '');
+  await s.send(s.msg({ text: '/Grand Final', reply_to_message: { message_id: 6, from: USER, text: 'Yakun matni' } }));
+  assert.equal(s.store.post('grand_final').text, 'Yakun matni');
+});
+
+test("qayta ishga tushganda tayyor qoralama bir marta ko'rsatiladi", async (t) => {
+  const s = setup(t);
+  await s.start();
+  await s.fill('edtech');
+  const shown = () => s.calls.filter((c) => c.reply_markup).length;
+  await s.bot.resume();
+  await s.bot.resume();
+  assert.equal(shown(), 1);
 });
 
 test('kunlik eslatma: birinchi kuni jim, keyin kuniga bitta, tunda jim', async (t) => {

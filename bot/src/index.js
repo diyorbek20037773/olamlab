@@ -43,6 +43,7 @@ while (!stop) {
       const me = await bot.init();
       log({ msg: 'ishga tushdi', bot: me.username, readsAll: me.can_read_all_group_messages });
       ready = true;
+      await bot.resume();
     }
     const updates = await tg.call('getUpdates', {
       offset: store.state.offset,
