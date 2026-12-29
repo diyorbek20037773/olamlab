@@ -100,7 +100,8 @@ public_check() {
   if [[ -n "$domain" ]]; then base="https://$domain"; else base="http://$HOST"; fi
   say "Tashqaridan tekshirish: $base"
   for p in / /lab/ /api/health; do
-    if curl -fsS --max-time 20 --retry 4 --retry-delay 5 --retry-all-errors -o /dev/null "$base$p"; then
+    # --resolve: kompyuterdagi eskirgan DNS natijani buzmasin
+    if curl -fsS --resolve "${domain:-x}:443:$HOST" --max-time 20 --retry 4 --retry-delay 5 --retry-all-errors -o /dev/null "$base$p"; then
       echo "  OK    $p"
     else
       echo "  XATO  $p"; ok=0
