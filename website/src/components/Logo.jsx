@@ -1,12 +1,9 @@
+// Rasmlar website/brand/make_logo.py bilan yasaladi. Qorong'i temada yozuv oq bo'ladi.
 export default function Logo() {
   return (
-    <a href="#top" className="flex min-h-[44px] items-center gap-2.5 rounded-full">
-      <span className="grid h-11 w-11 place-items-center rounded-inner bg-accent-soft"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <ellipse cx="16" cy="16" rx="14.2" ry="6.4" className="stroke-accent" strokeWidth="1.5" transform="rotate(-28 16 16)" />
-        <ellipse cx="16" cy="16" rx="10.4" ry="4.4" className="stroke-accent" strokeWidth="1.5" transform="rotate(22 16 16)" />
-        <circle cx="16" cy="16" r="4.1" className="fill-accent" />
-      </svg></span>
-      <span className="text-xl font-bold tracking-[-0.03em] text-ink">OlamLab</span>
+    <a href="#top" aria-label="OlamLab" className="flex min-h-[44px] shrink-0 items-center rounded-full pl-1">
+      <img src="/logo-light.webp" alt="" width="768" height="160" className="h-7 w-auto dark:hidden sm:h-9" />
+      <img src="/logo-dark.webp" alt="" width="768" height="160" className="hidden h-7 w-auto dark:block sm:h-9" />
     </a>
   )
 }
