@@ -10,8 +10,8 @@ export default {
         ink: { DEFAULT: 'var(--ink)', 2: 'var(--ink-2)' },
         line: 'var(--line)',
         accent: { DEFAULT: 'var(--accent)', soft: 'var(--accent-soft)' },
-        primary: { DEFAULT: '#0b4aa8', hover: '#0d58c7' },
-        screen: '#0c1f27', // video va lab oynasi ortidagi to'q rang
+        primary: { DEFAULT: 'var(--primary)', hover: 'var(--primary-hover)' },
+        screen: '#0a1020', // video va lab oynasi ortidagi to'q rang
       },
       fontFamily: { sans: ['Inter', 'Inter Fallback', 'system-ui', 'Segoe UI', 'sans-serif'] },
       borderRadius: { panel: '1.25rem', inner: '0.875rem' },

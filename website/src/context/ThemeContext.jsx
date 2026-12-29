@@ -20,7 +20,7 @@ export function ThemeProvider({ children }) {
     root.setAttribute('data-theme', theme)
     localStorage.setItem('theme', theme)
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#17313b' : '#edf4fc')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1426' : '#edf4fc')
   }, [theme])
 
   const toggle = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))

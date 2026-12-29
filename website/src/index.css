@@ -16,21 +16,24 @@
     --canvas: #edf4fc;
     --ink: #102449; --ink-2: #344969; --line: rgba(24, 52, 91, .14);
     --accent: #0b4aa8; --accent-soft: #dfe9fb;
+    --primary: #0b4aa8; --primary-hover: #0d58c7;
     --surface: linear-gradient(145deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .62));
     --tile: rgba(255, 255, 255, .72); --hover: #fff;
     --border: rgba(255, 255, 255, .95); --tile-border: rgba(24, 52, 91, .09);
     --rim: rgba(255, 255, 255, .95); --shadow: rgba(24, 58, 112, .2);
     --nav: rgba(248, 251, 255, .86); --float: #fff;
   }
+  /* Qorong'i: tungi ko'k. Panel fondan doim ochroq, shunda sahifa og'ir ko'rinmaydi */
   .dark {
-    --canvas: #17313b;
-    --ink: #f2fafc; --ink-2: #d7e7ec; --line: rgba(190, 220, 226, .15);
-    --accent: #8fc4ff; --accent-soft: rgba(121, 184, 255, .14);
-    --surface: linear-gradient(145deg, rgba(20, 42, 51, .68), rgba(20, 42, 51, .56));
-    --tile: rgba(255, 255, 255, .05); --hover: rgba(255, 255, 255, .09);
-    --border: rgba(177, 211, 219, .17); --tile-border: rgba(177, 211, 219, .15);
-    --rim: rgba(244, 249, 255, .16); --shadow: rgba(2, 12, 18, .55);
-    --nav: rgba(18, 38, 47, .86); --float: #11242d;
+    --canvas: #0d1426;
+    --ink: #f7f9ff; --ink-2: #c6d0e6; --line: rgba(160, 188, 255, .16);
+    --accent: #8ab4ff; --accent-soft: rgba(118, 160, 255, .16);
+    --primary: #2563eb; --primary-hover: #1d54d4;
+    --surface: linear-gradient(145deg, rgba(150, 180, 255, .1), rgba(150, 180, 255, .06));
+    --tile: rgba(160, 188, 255, .07); --hover: rgba(160, 188, 255, .14);
+    --border: rgba(160, 188, 255, .16); --tile-border: rgba(160, 188, 255, .13);
+    --rim: rgba(214, 226, 255, .1); --shadow: rgba(3, 7, 18, .55);
+    --nav: rgba(22, 31, 55, .88); --float: #1a2440;
   }
 
   html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
