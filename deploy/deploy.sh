@@ -169,7 +169,7 @@ case "${1:-}" in
     need_host
     echo "Brauzerda oching: http://localhost:3000   (yopish: Ctrl+C)"
     ssh "${SSH_OPTS[@]}" -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3000:127.0.0.1:3000 "deploy@$HOST" ;;
-  pentest) need_host; node "$HERE/pentest.mjs" "$(site_url)" "${@:2}" ;;
+  pentest) need_host; node "$HERE/pentest.mjs" "$(site_url)" "--ip=$HOST" "${@:2}" ;;
   zaxira)
     need_host
     dir="${OLAMLAB_BACKUPS:-$HOME/olamlab-zaxira}"

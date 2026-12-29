@@ -34,14 +34,14 @@ services:
   alloy:
     <<: *base
     image: grafana/alloy:v1.23.0
-    command: ["run", "--server.http.listen-addr=127.0.0.1:12345", "--storage.path=/var/lib/alloy/data", "--disable-reporting", "/etc/alloy/config.alloy"]
+    command: ["run", "--server.http.listen-addr=127.0.0.1:12345", "--storage.path=/data", "--disable-reporting", "/etc/alloy/config.alloy"]
     network_mode: host
     pid: host
     cap_add: [DAC_READ_SEARCH]
     volumes:
       - ./config.alloy:/etc/alloy/config.alloy:ro
       - /:/host:ro,rslave
-      - alloy:/var/lib/alloy/data
+      - alloy_data:/data
     environment: { GOMEMLIMIT: 180MiB }
     mem_limit: 220m
 
@@ -65,6 +65,6 @@ services:
       - ./dashboards.yml:/etc/grafana/provisioning/dashboards/olamlab.yml:ro
       - ./dashboards:/etc/grafana/dashboards:ro
       - grafana:/var/lib/grafana
-    mem_limit: 300m
+    mem_limit: 360m
 
-volumes: { prometheus: {}, loki: {}, alloy: {}, grafana: {} }
+volumes: { prometheus: {}, loki: {}, alloy_data: {}, grafana: {} }

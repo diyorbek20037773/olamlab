@@ -157,7 +157,7 @@ def watch(st):
         'bot': not env().get('BOT_TOKEN') or (beat.exists() and time.time() - beat.stat().st_mtime < 240),
         'mem': mem < 92,
         'disk': disk < 85,
-        'monitoring': get('http://127.0.0.1:3000/api/health')[0],
+        'monitoring': all(get(u)[0] for u in ('http://127.0.0.1:3000/api/health', 'http://127.0.0.1:9090/-/ready', 'http://127.0.0.1:3100/ready', 'http://127.0.0.1:12345/-/ready')),
     }
     if host:
         ok['domain'] = get(f'https://{host}/api/health', 20)[0]
@@ -299,8 +299,10 @@ def audit(st):
     check('Konteynerlar', not bad, 'ortiqcha huquq yoki port: ' + ', '.join(bad))
 
     sec = [x for x in run('apt-get', '-s', 'upgrade').stdout.splitlines() if x.startswith('Inst') and '-security' in x]
-    check('Xavfsizlik yangilanishlari', len(sec) == 0 or st.get('sec_seen', 0) < 2, f"{len(sec)} ta paket 2 kundan beri kutmoqda")
-    st['sec_seen'] = st.get('sec_seen', 0) + 1 if sec else 0
+    # Ubuntu ularni kechasi o'zi o'rnatadi. 2 kundan oshsa, o'rnatish ishlamayapti
+    st.pop('sec_seen', None)
+    st['sec_since'] = (st.get('sec_since') or time.time()) if sec else None
+    check('Xavfsizlik yangilanishlari', not sec or time.time() - st['sec_since'] < 2 * 86400, f'{len(sec)} ta paket 2 kundan beri kutmoqda')
 
     leaks = [p for p in ('/.env', '/.git/config', '/feed/../.env', '/feed/state.json', '/feed/inbox.jsonl', '/feed/members.json')
              if re.search(rb'BOT_TOKEN|_KEY=|\[core\]|"offset"|"raw"', get(LOCAL + p)[1])]

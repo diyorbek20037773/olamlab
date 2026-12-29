@@ -140,13 +140,28 @@ check_dist() {
   scan_secrets "$1"
 }
 
-# Guruhga hisobot: oldingi relizdan beri nima o'zgargan. Bot outbox/ ni o'qib yuboradi.
+# Guruhga rasmiy hisobot: oldingi relizdan beri nima o'zgargan. Bot outbox/ ni o'qib yuboradi.
+# Faqat tekshiruvdan o'tgan relizdan keyin chaqiriladi.
 report() {
-  local box="$ROOT/bot-data/outbox" list
-  list="$(git -C "$REPO" log --no-merges -n 15 --format='• %s' "$1..$2" 2>/dev/null || true)"
+  local box="$ROOT/bot-data/outbox" list site
+  list="$(git -C "$REPO" log --no-merges -n 15 --format='▪️ %s' "$1..$2" 2>/dev/null | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' || true)"
   [[ -n "$1" && -n "$list" ]] || return 0
+  site="$(sed -n 's/^MAIN_DOMAIN=//p' "$ROOT/.env" | tail -n1)"
   mkdir -p "$box"
-  printf '🚀 Sayt yangilandi. Nima qilindi:\n%s\n' "$list" > "$box/.$3" && mv "$box/.$3" "$box/$3.txt"
+  cat > "$box/.$3" <<EOF
+🛰 <b>OLAMLAB PLATFORMASI: RASMIY AXBOROT</b>
+
+<b>Pinnacle jamoasi</b> platformaning navbatdagi yangilanishini ishga tushirdi.
+
+<b>Amalga oshirilgan ishlar:</b>
+$list
+
+<b>Nazorat natijasi:</b> sayt, 3D laboratoriya, modellar va API avtomatik tekshiruvdan to'liq o'tdi.
+<b>Reliz raqami:</b> <code>$3</code>
+${site:+
+🌐 <a href="https://$site">Platformani ochish</a>}
+EOF
+  mv "$box/.$3" "$box/$3.html"
 }
 
 BUILD_DIR=''
