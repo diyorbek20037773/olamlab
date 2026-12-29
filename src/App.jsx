@@ -661,7 +661,7 @@ export default function App({ onOpenQuiz }) {
       <div style={{position:'fixed',top:18,left:20,zIndex:100,transition:'opacity 0.3s',opacity:selectedPart?0:1,pointerEvents:selectedPart?'none':'auto',display:'flex',alignItems:'center',gap:14}}>
         {!URL_CFG.embed && (
           <div>
-            <div style={{fontSize:20,fontWeight:900,letterSpacing:'-0.045em',color:'#eef3ff',fontFamily:"'Unbounded','Manrope',sans-serif"}}>OlamLab</div>
+            <img src={`${import.meta.env.BASE_URL}logo-dark.webp`} alt="OlamLab" width="768" height="160" style={{display:'block',height:34,width:'auto'}} />
             <div style={{fontSize:9,color:'#93a8d4',letterSpacing:'0.3em',textTransform:'uppercase',fontFamily:"'Manrope',sans-serif",marginTop:2}}>Hujayradan koinotgacha</div>
           </div>
         )}

@@ -184,13 +184,7 @@ export default function QuizPage({ onBack }) {
 
         {/* Logo */}
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{
-            fontSize: 18, fontWeight: 800, letterSpacing: '0.15em',
-            color: '#5ad2f0', fontFamily: 'monospace',
-            textShadow: '0 0 14px rgba(90,210,240,0.5)',
-          }}>
-            OlamLab
-          </span>
+          <img src={`${import.meta.env.BASE_URL}logo-dark.webp`} alt="OlamLab" width="768" height="160" style={{display:'block',height:28,width:'auto'}} />
           <span style={{ color: 'rgba(90,210,240,0.35)', fontFamily: 'monospace', fontSize: 11 }}>
             / QUIZ
           </span>

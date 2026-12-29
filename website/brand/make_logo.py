@@ -58,3 +58,7 @@ for name, s, r in (('favicon.png', 96, 20), ('apple-touch-icon.png', 180, 0)):
     t = m.resize((w, round(m.height * w / m.width)), Image.LANCZOS)
     big.alpha_composite(t, ((s * 4 - w) // 2, (s * 4 - t.height) // 2))
     big.resize((s, s), Image.LANCZOS).save(PUB / name, optimize=True)
+
+# Laboratoriya alohida yig'iladi, unga ham nusxa kerak
+for name in ('logo-dark.webp', 'favicon.png'):
+    (HERE.parents[1] / 'public' / name).write_bytes((PUB / name).read_bytes())

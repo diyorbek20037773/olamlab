@@ -31,3 +31,6 @@ news/**/*.jpg
 
 # Telegram bot: guruh xabarlari va qoralamalar
 bot/data/
+
+# Parol va kalitlar: har qanday nomli .env
+*.env
