@@ -1,0 +1,18 @@
+# Har kuni tashqaridan xavfsizlik sinovi (deploy/pentest.mjs) va kutubxonalardagi ma'lum zaifliklar
+name: Xavfsizlik
+on:
+  schedule: [{ cron: '40 22 * * *' }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  pentest:
+    if: github.repository == 'diyorbek20037773/olamlab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node deploy/pentest.mjs "${{ vars.SITE_URL || 'http://165.245.254.126' }}"
+      - if: always()
+        run: for d in . website server; do echo "== $d"; (cd "$d" && npm audit --omit=dev --audit-level=high) || bad=1; done; exit ${bad:-0}

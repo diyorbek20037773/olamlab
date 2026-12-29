@@ -94,30 +94,37 @@ Endi `http://IP-manzil` ochiladi.
 
 ## 5-qadam. Domen va HTTPS
 
-1. Domen sotib olingan joyda (registrator panelida) DNS yozuvlarini qo'shing:
-
-   | Turi | Nomi | Qiymati |
-   |---|---|---|
-   | A | `@` | Droplet IP'si |
-   | A | `www` | Droplet IP'si |
-
-   Shu nomlarda eski `A` yoki `AAAA` yozuvlari bo'lsa, o'chiring.
-
-2. Tekshiring, IP'ingiz chiqishi kerak (bir necha daqiqadan bir necha soatgacha kutish mumkin):
+1. Domen panelida (olamlab.uz uchun eskiz.uz → DNS hosting) `olamlab.uz` nomli **A** yozuvini Droplet IP'siga o'zgartiring. `www` CNAME bo'lib `olamlab.uz` ga qarab tursa, unga tegmang.
+2. Ulang:
 
    ```bash
-   nslookup example.uz 8.8.8.8
+   bash deploy/deploy.sh domen olamlab.uz
    ```
 
-3. `bash deploy/deploy.sh env` ni ochib, domenni yozing va saqlang:
+   Skript DNS'ni ikki serverdan tekshiradi. Hali tarqalmagan bo'lsa to'xtaydi, 1 soatgacha kutib qayta yozing. SSL sertifikat o'zi olinadi va yangilanadi, eski `http://IP` havolalar domenga o'tadi.
+3. `https://` manzilni ochib, kamera va mikrofonni sinab ko'ring.
 
-   ```
-   DOMAIN=example.uz, www.example.uz
-   ```
+## 6-qadam. Qalqon: himoya, kuzatuv, zaxira
 
-   `www` yozuvini qo'shmagan bo'lsangiz, faqat `DOMAIN=example.uz` yozing.
+```bash
+bash deploy/deploy.sh qalqon
+```
 
-SSL sertifikat o'zi olinadi va o'zi yangilanadi. Oxirida `https://` manzilni ochib, kamera va mikrofonni albatta sinab ko'ring.
+| Nima | Qanday ta'minlangan |
+|---|---|
+| **Portlar** | Tashqariga faqat 22, 80, 443. Docker ham bu qoidani chetlab o'ta olmaydi |
+| **Hujumchilar** | fail2ban: 5 marta xato kirgan manzil 1 soatga, takrorlansa 1 haftagacha bloklanadi |
+| **Watchdog** | Har daqiqa. 3 daqiqa javob bo'lmasa xizmat qayta yoqiladi, guruhga xabar boradi |
+| **Uptime (tashqi)** | GitHub Actions, taxminan har 15 daqiqada. Muammoda Issue ochiladi va email keladi |
+| **Metrika, log** | Prometheus (30 kun), Loki (14 kun), ko'rish Grafana'da |
+| **Zaxira** | Har 6 soatda, 7 kun saqlanadi: `.env`, bot ma'lumoti, sertifikatlar. Kod GitHub'da |
+| **Restore test** | Har nusxa olingach, undan sayt alohida konteynerda yoqib ko'riladi |
+| **RPO** | 6 soat: eng yomon holatda oxirgi 6 soatlik bot ma'lumoti yo'qoladi |
+| **RTO** | Maqsad 1 soat: yangi Droplet, `setup`, `.env`, deploy, `tiklash` |
+| **Pentest** | Har kuni ichkaridan (`audit`) va tashqaridan (`pentest.mjs`) |
+
+Zaxira shu serverning o'zida turadi. Server butunlay yo'qolsa u ham yo'qoladi, shuning uchun vaqti-vaqti bilan `bash deploy/deploy.sh zaxira` ni ishga tushiring: nusxa kompyuterga ko'chadi.
+Failover (tayyor turgan ikkinchi server) yo'q: u yana bitta Droplet narxini talab qiladi.
 
 ## Kundalik buyruqlar
 
@@ -129,6 +136,13 @@ SSL sertifikat o'zi olinadi va o'zi yangilanadi. Oxirida `https://` manzilni och
 | `bash deploy/deploy.sh status` | versiyalar ro'yxati va holat |
 | `bash deploy/deploy.sh rollback 20270101-090000` | ro'yxatdagi aniq versiyaga o'tkazadi |
 | `bash deploy/deploy.sh xabar "matn"` | bot orqali Telegram guruhga ish hisobotini yuboradi (deploy hisoboti o'zi ketadi) |
+| `bash deploy/deploy.sh qalqon holat` | sayt, zaxira va xavfsizlik holati (guruhda: `/server`) |
+| `bash deploy/deploy.sh qalqon tekshir` | xavfsizlikni hozir tekshirish |
+| `bash deploy/deploy.sh qalqon tasdiq` | SSH kalitni o'zingiz almashtirgan bo'lsangiz, yangisini qabul qilish |
+| `bash deploy/deploy.sh pentest --full` | tashqaridan barcha portlarni tekshirish |
+| `bash deploy/deploy.sh grafana` | grafiklar va loglar: http://localhost:3000 |
+| `bash deploy/deploy.sh zaxira` | zaxirani shu kompyuterga ko'chirish |
+| `bash deploy/deploy.sh tiklash <fayl>` | bot ma'lumotini zaxiradan tiklash |
 | `bash deploy/deploy.sh logs` | oxirgi loglar |
 | `bash deploy/deploy.sh restart` | qayta ishga tushiradi |
 | `bash deploy/deploy.sh env` | `.env` ni tahrirlab, qayta ishga tushiradi |

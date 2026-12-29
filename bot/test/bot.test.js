@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createBot, findLinks, split, toHtml } from '../src/bot.js';
+import { createBot, findLinks, serverReport, split, toHtml } from '../src/bot.js';
 import { createStore } from '../src/store.js';
 import { createTelegram } from '../src/telegram.js';
 import { EVENTS, QUESTIONS } from '../src/content.js';
@@ -344,4 +344,21 @@ test('token xato matniga tushmaydi, 429 da kutib qayta uradi', async () => {
   });
   assert.equal(await busy.call('x'), 1);
   assert.deepEqual(waits, [3000]);
+});
+
+test('/server: holat, muammo va to\'xtagan kuzatuv', async (t) => {
+  const s = setup(t);
+  await s.start();
+  const at = new Date('2026-12-29T06:00:00Z').getTime() / 1000;
+  const data = {
+    at, ok: { site: true, api: true, bot: true, mem: true, disk: true }, mem: 40, disk: 12, uptime: 99.95, days: 3,
+    backup: { ok: true, at: at - 7200 }, audit: { at: at - 60, total: 12, passed: 11, problems: ['SSH: sinov'], banned: 4 },
+  };
+  fs.writeFileSync(path.join(s.dir, 'server.json'), JSON.stringify(data));
+  await s.send(s.msg({ text: '/server' }));
+  const text = s.texts().at(-1);
+  for (const x of ['🟢 Sayt', '99.95%', '2 soat oldin, tiklab', '12 tekshiruvdan 11', '• SSH: sinov', 'manzillar: 4', 'Domen hali']) assert.ok(text.includes(x), x);
+  assert.match(serverReport({ ...data, ok: { ...data.ok, api: false } }, at * 1000), /🔴 API/);
+  assert.match(serverReport(data, (at + 3600) * 1000), /to'xtab qolgan/);
+  assert.match(serverReport(null, 0), /yig'ilmagan/);
 });

@@ -7,6 +7,13 @@
 #   bash deploy/deploy.sh upload --no-build   tayyor dist_all/ ni yuklash
 #   bash deploy/deploy.sh env             .env ni serverda ochish, keyin qayta ishga tushirish
 #   bash deploy/deploy.sh rollback [reliz] | status | restart | logs
+#   bash deploy/deploy.sh domen olamlab.uz    DNS'ni tekshirib, domen va HTTPS ni ulaydi
+#   bash deploy/deploy.sh qalqon          himoya, kuzatuv va zaxirani o'rnatish/yangilash
+#   bash deploy/deploy.sh qalqon holat | tekshir | tasdiq | sinov
+#   bash deploy/deploy.sh grafana         kuzatuv panelini ochish (SSH tunnel)
+#   bash deploy/deploy.sh pentest [--full]   tashqaridan xavfsizlik sinovi
+#   bash deploy/deploy.sh zaxira          yangi zaxira olib, shu kompyuterga ko'chirish
+#   bash deploy/deploy.sh tiklash <fayl>  bot ma'lumotini zaxiradan tiklash
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -107,7 +114,73 @@ public_check() {
   if [[ -z "$domain" ]]; then echo "ESLATMA: HTTP'da kamera va mikrofon ishlamaydi. Domen ulang."; fi
 }
 
+# Himoya ishlari root talab qiladi
+as_root() { ssh "${SSH_OPTS[@]}" -o BatchMode=yes "root@$HOST" "$@"; }
+QALQON="python3 -I /usr/local/lib/olamlab/qalqon.py"
+
+qalqon_install() {
+  say "Qalqon o'rnatilmoqda: $HOST"
+  tar -czf - -C "$HERE" --owner=0 --group=0 --exclude=__pycache__ qalqon |
+    as_root 'd=/root/olamlab-setup/qalqon; mkdir -p /root/olamlab-setup && rm -rf "$d" && tar -xzf - --no-same-owner -C /root/olamlab-setup && find "$d" -type f -exec sed -i "s/\r$//" {} + && bash "$d/install.sh"'
+  # Yangi SSH sozlamasi bilan ham kira olamizmi
+  as_root true && remote true && say "SSH kirish joyida"
+}
+
+site_url() {
+  local d
+  d="$(remote "sed -n 's/^MAIN_DOMAIN=//p' $ROOT/.env" | tail -n1 | tr -d '\r')"
+  if [[ -n "$d" ]]; then echo "https://$d"; else echo "http://$HOST"; fi
+}
+
+domen() {
+  local d="$1" name ip list=''
+  [[ "$d" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || die "domen noto'g'ri: $d"
+  # Ikkita mustaqil DNS serverdan: eski manzil bilan sertifikat so'rab, limitga tushmaslik uchun
+  for name in "$d" "www.$d"; do
+    for dns in 8.8.8.8 1.1.1.1; do
+      ip="$(remote "python3 - $name $dns" < "$HERE/dns.py")"
+      echo "  $name ($dns): ${ip:-topilmadi}"
+      if [[ "$ip" != "$HOST" ]]; then
+        [[ "$name" == "$d" ]] && die "$d hali $HOST ga qaramayapti. DNS yozuvini tekshiring yoki 1 soatgacha kuting."
+        continue 2
+      fi
+    done
+    list="${list:+$list, }$name"
+  done
+  say "Ulanmoqda: $list"
+  remote "f=$ROOT/.env; cp -p \$f \$f.old; sed -i '/^DOMAIN=/d;/^MAIN_DOMAIN=/d;/^SERVER_IP=/d' \$f; printf 'DOMAIN=%s\nMAIN_DOMAIN=%s\nSERVER_IP=%s\n' '$list' '$d' '$HOST' >> \$f"
+  remote "$REMOTE restart"
+  public_check
+}
+
 case "${1:-}" in
+  domen) need_host; domen "${2:?domen kerak, masalan: olamlab.uz}" ;;
+  qalqon)
+    need_host
+    case "${2:-}" in
+      '') qalqon_install ;;
+      holat) as_root "$QALQON status" ;;
+      tekshir) as_root "$QALQON audit" ;;
+      tasdiq) as_root "$QALQON accept; $QALQON audit" ;;
+      sinov) as_root "$QALQON test-alert" ;;
+      *) die "qalqon: holat | tekshir | tasdiq | sinov" ;;
+    esac ;;
+  grafana)
+    need_host
+    echo "Brauzerda oching: http://localhost:3000   (yopish: Ctrl+C)"
+    ssh "${SSH_OPTS[@]}" -N -o ExitOnForwardFailure=yes -L 127.0.0.1:3000:127.0.0.1:3000 "deploy@$HOST" ;;
+  pentest) need_host; node "$HERE/pentest.mjs" "$(site_url)" "${@:2}" ;;
+  zaxira)
+    need_host
+    dir="${OLAMLAB_BACKUPS:-$HOME/olamlab-zaxira}"
+    mkdir -p "$dir"
+    as_root "$QALQON backup"
+    f="$(as_root 'ls -1 /var/backups/olamlab/*.tar.gz | tail -n1')"
+    scp -q "${SSH_OPTS[@]}" "root@$HOST:$f" "root@$HOST:$f.sha256" "$dir/"
+    [[ "$(sha256sum < "$dir/$(basename "$f")" | cut -d' ' -f1)" == "$(cat "$dir/$(basename "$f").sha256")" ]] || die "nusxa ko'chirishda buzildi"
+    say "Zaxira shu kompyuterda: $dir/$(basename "$f")"
+    echo "Ichida bot tokeni va kalitlar bor: hech kimga yubormang." ;;
+  tiklash) need_host; [[ "${2:-}" =~ ^olamlab-[0-9-]+\.tar\.gz$ ]] || die "fayl nomi kerak: olamlab-....tar.gz"; as_root "$QALQON restore $2" ;;
   setup) setup "${2:-}" ;;
   '') deploy ;;
   ref) deploy "${2:?commit yoki branch kerak}" ;;

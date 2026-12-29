@@ -1,0 +1,70 @@
+# Kuzatuv. Portlar faqat 127.0.0.1 da. Ko'rish: bash deploy/deploy.sh grafana
+name: olamlab-monitoring
+
+x-base: &base
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: "5m", max-file: "2" } }
+
+services:
+  prometheus:
+    <<: *base
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
+      - --web.enable-remote-write-receiver
+    ports: ["127.0.0.1:9090:9090"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "prometheus:/prometheus"]
+    mem_limit: 220m
+
+  loki:
+    <<: *base
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/config.yml"]
+    ports: ["127.0.0.1:3100:3100"]
+    volumes: ["./loki.yml:/etc/loki/config.yml:ro", "loki:/loki"]
+    environment: { GOMEMLIMIT: 180MiB }
+    mem_limit: 220m
+
+  # Server metrikalari va loglarini yig'adi. docker.sock berilmaydi: u root huquqiga teng
+  alloy:
+    <<: *base
+    image: grafana/alloy:v1.23.0
+    command: ["run", "--server.http.listen-addr=127.0.0.1:12345", "--storage.path=/var/lib/alloy/data", "--disable-reporting", "/etc/alloy/config.alloy"]
+    network_mode: host
+    pid: host
+    cap_add: [DAC_READ_SEARCH]
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /:/host:ro,rslave
+      - alloy:/var/lib/alloy/data
+    environment: { GOMEMLIMIT: 180MiB }
+    mem_limit: 220m
+
+  grafana:
+    <<: *base
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      # Panelga faqat serverning SSH kaliti bilan kiriladi, shuning uchun alohida parol yo'q
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Editor
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/olamlab.json
+    volumes:
+      - ./datasources.yml:/etc/grafana/provisioning/datasources/olamlab.yml:ro
+      - ./dashboards.yml:/etc/grafana/provisioning/dashboards/olamlab.yml:ro
+      - ./dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    mem_limit: 300m
+
+volumes: { prometheus: {}, loki: {}, alloy: {}, grafana: {} }

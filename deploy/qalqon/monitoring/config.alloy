@@ -1,0 +1,68 @@
+prometheus.exporter.unix "server" {
+  procfs_path    = "/host/proc"
+  sysfs_path     = "/host/sys"
+  rootfs_path    = "/host"
+  set_collectors = ["cpu", "loadavg", "meminfo", "filesystem", "diskstats", "netdev", "uname", "stat", "textfile"]
+
+  filesystem {
+    fs_types_exclude = "^(tmpfs|overlay|proc|sysfs|devtmpfs|squashfs|nsfs|cgroup2?|tracefs|debugfs|securityfs|devpts|mqueue|hugetlbfs|bpf|pstore|fusectl|configfs|binfmt_misc|autofs|efivarfs)$"
+  }
+  textfile {
+    directory = "/host/var/lib/olamlab/metrics"
+  }
+}
+
+prometheus.scrape "server" {
+  targets         = prometheus.exporter.unix.server.targets
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.local.receiver]
+}
+
+prometheus.remote_write "local" {
+  endpoint {
+    url = "http://127.0.0.1:9090/api/v1/write"
+  }
+}
+
+local.file_match "docker" {
+  path_targets = [{"__path__" = "/host/var/lib/docker/containers/*/*-json.log", "job" = "docker"}]
+}
+
+loki.source.file "docker" {
+  targets    = local.file_match.docker.targets
+  forward_to = [loki.process.docker.receiver]
+}
+
+// Konteyner nomi docker-compose.yml dagi "tag" dan olinadi
+loki.process "docker" {
+  stage.json {
+    expressions = {attrs = ""}
+  }
+  stage.docker { }
+  stage.json {
+    source      = "attrs"
+    expressions = {service = "tag"}
+  }
+  stage.labels {
+    values = {service = ""}
+  }
+  stage.label_drop {
+    values = ["filename"]
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+local.file_match "auth" {
+  path_targets = [{"__path__" = "/host/var/log/auth.log", "job" = "ssh", "service" = "ssh"}]
+}
+
+loki.source.file "auth" {
+  targets    = local.file_match.auth.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}

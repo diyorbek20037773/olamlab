@@ -9,7 +9,7 @@ export const EVENTS = [
 ];
 
 // Domen ulangach shu yerda almashtiriladi
-export const SITE = 'http://165.245.254.126';
+export const SITE = process.env.SITE || 'http://165.245.254.126';
 
 // who: kim javob beradi. Username'lar data/members.json da: {"shahzoda": "@..."} (repoga yozilmaydi).
 export const PEOPLE = { shahzoda: 'Shahzoda', umidjon: 'Umid', diyor: 'Diyor' };

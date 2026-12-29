@@ -81,6 +81,10 @@
 	import olamlab
 }
 
+http://{$SERVER_IP:ip.invalid} {
+	redir https://{$MAIN_DOMAIN:localhost}{uri} 308
+}
+
 # Deploy tekshiruvi: DNS va sertifikatga bog'liq emas, tashqaridan ko'rinmaydi
 http://:8081 {
 	import olamlab

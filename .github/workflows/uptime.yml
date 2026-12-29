@@ -1,0 +1,33 @@
+# Tashqi uptime monitoring: server butunlay o'chsa, undagi bot xabar bera olmaydi. Shuni GitHub sezadi.
+# Muammo bo'lsa Issue ochadi (GitHub repo egasiga email yuboradi), tiklansa o'zi yopadi.
+name: Uptime
+on:
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
+  workflow_dispatch:
+permissions: { issues: write }
+concurrency: uptime
+jobs:
+  check:
+    # Kod ikkita repoda: tekshiruv bittasida yetadi
+    if: github.repository == 'diyorbek20037773/olamlab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sayt mijoz tomondan ochilyaptimi
+        env:
+          URL: ${{ vars.SITE_URL || 'http://165.245.254.126' }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          bad=''
+          for p in / /lab/ /api/health; do
+            curl -fsSL --max-time 20 --retry 3 --retry-delay 15 --retry-all-errors -o /dev/null "$URL$p" || bad="$bad $p"
+          done
+          title="Sayt ochilmayapti"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$bad" ]; then
+            echo "Ochilmadi:$bad"
+            [ -n "$open" ] || gh issue create --title "$title" --body "Tashqaridan ochilmayapti:$bad ($URL). Tiklansa bu yozuv o'zi yopiladi."
+            exit 1
+          fi
+          [ -z "$open" ] || gh issue close "$open" --comment "Sayt yana ochilyapti."

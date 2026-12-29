@@ -50,6 +50,7 @@ while (!stop) {
       timeout: 25,
       allowed_updates: ['message', 'channel_post', 'edited_channel_post', 'callback_query', 'my_chat_member'],
     }, { timeout: 40_000 });
+    store.heartbeat(); // qalqon shu belgi to'xtasa botni qayta yoqadi
     if (updates.length) await bot.batch(updates);
     await bot.sendReports();
     await bot.remind();

@@ -7,7 +7,7 @@ const MAX_PHOTOS = 10; // Telegram albomi chegarasi
 const CAPTION = 1024;
 const MESSAGE = 4096;
 const ADMIN = ['creator', 'administrator'];
-const COMMANDS = ['hisobot', 'qoralama', 'savollar', 'otkaz', 'ochir', 'start', 'yordam', 'help'];
+const COMMANDS = ['hisobot', 'server', 'qoralama', 'savollar', 'otkaz', 'ochir', 'start', 'yordam', 'help'];
 const byKey = (k) => {
   const x = k?.toLowerCase();
   return EVENTS.find((e) => e.key === x || e.names.includes(x));
@@ -83,6 +83,33 @@ function photoOf(m) {
   const d = m.document;
   const ext = { 'image/jpeg': 'jpg', 'image/png': 'png' }[d?.mime_type];
   return ext ? { id: d.file_id, uid: d.file_unique_id, ext, size: d.file_size } : null;
+}
+
+const ago = (sec, t) => {
+  const m = Math.max(0, Math.round(t / 60_000 - sec / 60));
+  return m < 60 ? `${m} daqiqa oldin` : m < 2880 ? `${Math.round(m / 60)} soat oldin` : `${Math.round(m / 1440)} kun oldin`;
+};
+
+// /server javobi. Ma'lumotni serverdagi qalqon.py yig'adi
+export function serverReport(s, t) {
+  if (!s?.ok) return "Server holati hali yig'ilmagan.";
+  if (t / 1000 - s.at > 600) return `⚠️ Kuzatuv to'xtab qolgan, oxirgi ma'lumot ${ago(s.at, t)}.`;
+  const { ok, backup: b, audit: a } = s;
+  const line = (good, text) => `${good ? '🟢' : '🔴'} ${text}`;
+  return [
+    '🖥 Server holati\n',
+    line(ok.site, 'Sayt va laboratoriya'),
+    line(ok.api, 'API'),
+    line(ok.bot, 'Bot'),
+    s.domain ? line(ok.domain, `Domen: ${s.domain}`) : "⚪️ Domen hali ulanmagan",
+    line(ok.mem && ok.disk, `Xotira ${s.mem}%, disk ${s.disk}% band`),
+    s.uptime === null ? '' : `📈 Oxirgi ${s.days} kunda ${s.uptime}% vaqt ishladi`,
+    '',
+    b?.at ? line(b.ok, `Zaxira: ${ago(b.at, t)}${b.ok ? ', tiklab tekshirildi' : ', oxirgi urinish xato'}`) : "🔴 Zaxira yo'q",
+    a?.at ? line(!a.problems.length, `Xavfsizlik: ${a.total} tekshiruvdan ${a.passed} tasi joyida (${ago(a.at, t)})`) : "⚪️ Xavfsizlik hali tekshirilmagan",
+    ...(a?.problems ?? []).map((p) => `   • ${p}`),
+    a?.banned ? `🛡 Bloklangan hujumchi manzillar: ${a.banned}` : '',
+  ].filter((x, i) => x || i === 7).join('\n');
 }
 
 export function createBot({ tg, store, channel, now = () => new Date(), log = () => {} }) {
@@ -312,6 +339,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
 
   async function command(m, name, arg) {
     if (name === 'hisobot') return say(report());
+    if (name === 'server') return say(serverReport(store.server(), now().getTime()));
     if (name === 'qoralama') {
       const key = byKey(arg)?.key ?? EVENTS.find((e) => status(e) === 'ready')?.key;
       return key ? preview(key) : say(`Tayyor qoralama yo'q.\n\n${report()}`);
@@ -350,7 +378,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return say('Saytdan olindi. Kanaldagi post joyida.');
     }
     if (['start', 'yordam', 'help'].includes(name)) {
-      return say(`Post uchun material va loyiha ma'lumotlarini yig'aman.\n\n/hisobot: nima bor, nima yetishmaydi\n/savollar: savollarni qayta berish\n/qoralama: tayyor postni ko'rish va chiqarish\n\nGuruhdagi rasm yoki matnni postga biriktirish uchun unga javob qilib yozing:\n${EVENTS.map((e) => `/${e.key}: ${e.title}`).join('\n')}\n\nKanaldagi eski postni saytga qo'shish: uni shu guruhga ulashing (forward).\n\nGuruhdagi xabarlarni loyiha ishi uchun saqlayman.`);
+      return say(`Post uchun material va loyiha ma'lumotlarini yig'aman.\n\n/hisobot: nima bor, nima yetishmaydi\n/server: sayt, zaxira va xavfsizlik holati\n/savollar: savollarni qayta berish\n/qoralama: tayyor postni ko'rish va chiqarish\n\nGuruhdagi rasm yoki matnni postga biriktirish uchun unga javob qilib yozing:\n${EVENTS.map((e) => `/${e.key}: ${e.title}`).join('\n')}\n\nKanaldagi eski postni saytga qo'shish: uni shu guruhga ulashing (forward).\n\nGuruhdagi xabarlarni loyiha ishi uchun saqlayman.`);
     }
   }
 
@@ -394,6 +422,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     // «@olamlabbot sayt linki qani?», «@olamlabbot hisobot»
     if (text.toLowerCase().includes(`@${me.username.toLowerCase()}`)) {
       const reply = { reply_parameters: { message_id: m.message_id } };
+      if (/server|xavfsizlik|zaxira|backup/i.test(text)) return say(serverReport(store.server(), now().getTime()), reply);
       if (/hisobot|holat/i.test(text)) return say(report(), reply);
       if (/sayt|link|havola|kanal|github|lab\b/i.test(text)) {
         return say(`🌐 <a href="${SITE}">OlamLab sayti</a>\n🔬 <a href="${SITE}/lab/">3D laboratoriya</a>\n📢 <a href="https://t.me/${channelName}">Telegram kanal</a>`, { ...reply, parse_mode: 'HTML' });

@@ -6,6 +6,7 @@ x-logging: &logging
   options:
     max-size: "10m"
     max-file: "3"
+    tag: "{{.Name}}" # Loki'da xizmat nomi shundan olinadi
 
 services:
   caddy:
@@ -15,6 +16,9 @@ services:
     command: ["caddy", "run", "--config", "/srv/releases/current/deploy/Caddyfile", "--adapter", "caddyfile"]
     environment:
       SITE_ADDRESS: "${DOMAIN:-:80}"
+      # Domen ulangach eski http://IP havolalar ham domenga olib boradi
+      SERVER_IP: "${SERVER_IP:-ip.invalid}"
+      MAIN_DOMAIN: "${MAIN_DOMAIN:-localhost}"
     ports:
       - "80:80"
       - "443:443"
@@ -70,6 +74,7 @@ services:
       BOT_TOKEN: "${BOT_TOKEN:-}"
       CHANNEL: "${CHANNEL:-@OlamLab}"
       DATA_DIR: /data
+      SITE: "${MAIN_DOMAIN:+https://${MAIN_DOMAIN}}"
       # Reliz almashganda konteyner qayta yaratilishi uchun
       RELEASE: "${API_TAG}"
     volumes:
