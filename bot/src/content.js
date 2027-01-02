@@ -31,8 +31,8 @@ export const LINKS = [
   { id: 'shahzoda', label: 'Shahzoda LinkedIn', member: /sha(h|x)zoda|шахзода/i },
   { id: 'umidjon', label: 'Umidjon LinkedIn', member: /umid|умид/i },
   { id: 'diyor', label: 'Diyor LinkedIn', member: /diyor(?!bek)|диёр(?!бек)/i },
-  { id: 'linkedin', who: 'diyor', label: 'OlamLab LinkedIn', match: (u) => linkedin(u) && /^\/(company|school|showcase)\/[^/]+/.test(u.pathname) },
-  { id: 'youtube', who: 'diyor', label: 'OlamLab YouTube', match: (u) => host('youtube.com')(u) && /^\/(@|channel\/|c\/)/.test(u.pathname) },
-  { id: 'instagram', who: 'diyor', label: 'OlamLab Instagram', match: (u) => host('instagram.com')(u) && /^\/[\w.]+\/?$/.test(u.pathname) },
+  { id: 'linkedin', who: 'diyor', label: 'OlamLab loyihasining LinkedIn sahifasi', match: (u) => linkedin(u) && /^\/(company|school|showcase)\/[^/]+/.test(u.pathname) },
+  { id: 'youtube', who: 'diyor', label: 'OlamLab loyihasining YouTube sahifasi', match: (u) => host('youtube.com')(u) && /^\/(@|channel\/|c\/)/.test(u.pathname) },
+  { id: 'instagram', who: 'diyor', label: 'OlamLab loyihasining Instagram sahifasi', match: (u) => host('instagram.com')(u) && /^\/[\w.]+\/?$/.test(u.pathname) },
 ];
 export const isProfile = (u) => linkedin(u) && /^\/in\/[^/]+/.test(u.pathname);

@@ -152,7 +152,7 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
     const of = (who, key) => [who].flat().includes(key);
     for (const [key, name] of Object.entries(PEOPLE)) {
       const need = [
-        ...missingLinks().filter((l) => of(l.who ?? l.id, key)).map((l) => `${l.label} havolasi`),
+        ...missingLinks().filter((l) => of(l.who ?? l.id, key)).map((l) => (l.member ? `${l.label} havolasi` : `${l.label} (shaxsiy profil emas). Hali ochilmagan bo'lsa, oching yoki «/otkaz ${l.id}» deb yozing`)),
         ...EVENTS.filter((e) => of(e.who, key) && status(e) === 'open').map((e) => `${e.title}: matn va rasm`),
         ...openQuestions().filter((q) => q.id === 'logo' && of(q.who, key)).map((q) => q.text),
       ];
@@ -161,7 +161,9 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       const { id, last } = state.people?.[key] ?? {};
       const user = store.members()[key] ?? '';
       const head = `🔔 ${id ? `<a href="tg://user?id=${id}">${name}</a> ` : `<b>${name}</b> `}${user}`.trim();
-      await say(`${head}, sizdan kerak:\n\n${need.map((x, i) => `${i + 1}. ${esc(x)}`).join('\n')}\n\nShu guruhga yuboring.`, {
+      // Shaxsiy profil bilan loyiha sahifasi adashtirilmasin: olingani aytib qo'yiladi
+      const have = links[key] ? '✅ Shaxsiy LinkedIn profilingiz olingan, qayta yuborish shart emas.\n\n' : '';
+      await say(`${head}, sizdan kerak:\n\n${have}${need.map((x, i) => `${i + 1}. ${esc(x)}`).join('\n')}\n\nShu guruhga yuboring.`, {
         parse_mode: 'HTML', ...(last ? { reply_parameters: { message_id: last, allow_sending_without_reply: true } } : {}),
       });
     }
@@ -362,7 +364,11 @@ export function createBot({ tg, store, channel, now = () => new Date(), log = ()
       return addTo(key, [m]);
     }
     if (name === 'otkaz' || name === 'ochir') {
-      if (!await isAdmin(m.from?.id)) return say('Bu buyruq faqat kanal adminlari uchun.');
+      // A'zo faqat o'zidan so'ralgan havolani to'xtata oladi, qolgani adminlar ishi
+      const nick = `@${m.from?.username ?? ''}`.toLowerCase();
+      const link = name === 'otkaz' && LINKS.find((l) => l.id === arg?.toLowerCase());
+      const own = link && store.members()[link.who ?? link.id]?.toLowerCase() === nick;
+      if (!own && !await isAdmin(m.from?.id)) return say('Bu buyruq faqat kanal adminlari uchun.');
       if (name === 'otkaz') {
         const e = byKey(arg) ?? LINKS.filter((l) => l.id === arg?.toLowerCase()).map((l) => ({ key: l.id, title: l.label }))[0];
         if (!e) return say(`Masalan: /otkaz ${EVENTS[0].key}`);

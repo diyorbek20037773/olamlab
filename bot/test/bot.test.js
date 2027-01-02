@@ -275,6 +275,19 @@ test("a'zolar o'z savolida tag qilinadi, faylli javob ham qabul", async (t) => {
   assert.ok(!again[2].text.includes('YouTube') && again[2].text.includes('Instagram'));
 });
 
+test("shaxsiy LinkedIn kelgach qayta so'ralmaydi, a'zo o'z havolasini to'xtata oladi", async (t) => {
+  const s = setup(t);
+  fs.writeFileSync(path.join(s.dir, 'members.json'), JSON.stringify({ umidjon: '@umid', shahzoda: '@shah', diyor: '@diyor' }));
+  await s.start();
+  const diyor = { id: 78, first_name: 'Диёр', username: 'Diyor' };
+  await s.send(s.msg({ text: 'https://www.linkedin.com/in/diyorbek-x/' }, diyor), s.msg({ text: '/savollar' }));
+  const ask = s.texts().filter((x) => x.startsWith('🔔')).at(-1);
+  assert.ok(ask.includes('Shaxsiy LinkedIn profilingiz olingan') && !ask.includes('Diyor LinkedIn'));
+  assert.ok(ask.includes('OlamLab loyihasining LinkedIn sahifasi (shaxsiy profil emas)'));
+  await s.send(s.msg({ text: '/otkaz linkedin' }, diyor), s.msg({ text: '/otkaz shahzoda' }, diyor), s.msg({ text: '/otkaz navoiy' }, diyor));
+  assert.deepEqual(s.store.state.skipped, ['linkedin']);
+});
+
 test('qalin yozuv saqlanadi va kanalga HTML bo\'lib boradi, chiqqan post tahrirlanadi', async (t) => {
   assert.equal(toHtml('a <b\nqalin so\'z', [{ type: 'bold', offset: 2, length: 8 }]), 'a <b>&lt;b</b>\n<b>qalin</b> so\'z');
   assert.equal(toHtml('🏆 Zo\'r', [{ type: 'bold', offset: 3, length: 4 }]), '🏆 <b>Zo\'r</b>');
